@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Full-Screen Leaderboard · QuizArena</title>
+  <link rel="manifest" href="./manifest.json">
+  <script>
+    (function(){try{var s=JSON.parse(localStorage.getItem('quizarena_saas_state_v2')||'{}');if(s.theme==='light')document.documentElement.classList.remove('dark');}catch(e){}})();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col qa-hero-glow">
+
+    <header class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface/95 dark:bg-dark-surface/95 px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <a href="./admin.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Dashboard</span>
+        </a>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Live Competition Leaderboard</h1>
+          <span id="lb-subtitle" class="font-body text-body-sm text-accent">Top 10 Standings</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <select id="lb-quiz-select" aria-label="Select quiz" class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md"></select>
+        <input id="lb-search" type="search" placeholder="Search participant..." class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-md">
+        <button id="lb-export-btn" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Export Excel</button>
+        <button id="lb-fullscreen-btn" type="button" aria-label="Toggle TV fullscreen" title="Toggle TV Fullscreen" class="w-9 h-9 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
+        </button>
+        <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-9 h-9 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto p-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Top 3 Podium -->
+      <section id="lb-podium" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-end"></section>
+
+      <!-- Top 10 Standings Table -->
+      <section class="overflow-x-auto rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-sm">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-high border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <tr>
+              <th class="px-gutter-md py-gutter-sm font-label text-label-md">Rank</th>
+              <th class="px-gutter-md py-gutter-sm font-label text-label-md">Participant</th>
+              <th class="px-gutter-md py-gutter-sm font-label text-label-md">Institution</th>
+              <th class="px-gutter-md py-gutter-sm font-label text-label-md">Score</th>
+              <th class="px-gutter-md py-gutter-sm font-label text-label-md">Time Taken</th>
+              <th class="px-gutter-md py-gutter-sm font-label text-label-md">Certificate</th>
+            </tr>
+          </thead>
+          <tbody id="lb-table-body" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="./js/store.js"></script>
+  <script src="./js/utils.js"></script>
+  <script>
+    (function () {
+      const store = window.QuizArenaStore;
+      const ui = window.QuizArenaUI;
+      const state = store.getState();
+
+      const select = document.getElementById('lb-quiz-select');
+      if (!state.quizzes.length) {
+        select.innerHTML = `<option value="">No quizzes yet</option>`;
+        document.getElementById('lb-podium').innerHTML = `<div class="md:col-span-3 p-gutter-xl rounded-xl border border-dashed border-light-outline-variant text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No competitions published yet.</div>`;
+        document.getElementById('lb-table-body').innerHTML = `<tr><td colspan="6" class="px-gutter-md py-6 text-center text-light-on-surface-variant">No leaderboard entries yet.</td></tr>`;
+        return;
+      }
+      select.innerHTML = state.quizzes.map((q) => `<option value="${ui.escapeHtml(q.id)}">${ui.escapeHtml(q.title)}</option>`).join('');
+
+      const initialQuiz = new URLSearchParams(window.location.search).get('quiz') || state.selectedQuizId || state.quizzes[0].id;
+      if (state.quizzes.some((q) => q.id === initialQuiz)) select.value = initialQuiz;
+
+      function render() {
+        const stats = store.getQuizStats(select.value);
+        const query = document.getElementById('lb-search').value.trim().toLowerCase();
+        document.getElementById('lb-subtitle').textContent = `${stats.quiz.title} · Top 10 Standings · PIN: ${stats.quiz.pin}`;
+
+        // Podium
+        const [first, second, third] = stats.top3;
+        const card = (p, rankLabel, badgeClass, borderClass, icon, orderClass, padClass) => {
+          if (!p) return `<article class="p-gutter-lg rounded-xl border border-dashed border-light-outline-variant text-center ${orderClass} text-light-on-surface-variant">No participant yet</article>`;
+          return `
+            <article class="${padClass} rounded-xl ${borderClass} text-center flex flex-col items-center gap-gutter-xs ${orderClass}">
+              ${icon ? `<span class="material-symbols-outlined filled text-gold text-headline-lg" aria-hidden="true">${icon}</span>` : ''}
+              <span class="px-gutter-md py-gutter-xs rounded-full ${badgeClass} font-label text-label-sm">${rankLabel}</span>
+              <h2 class="font-headline ${icon ? 'text-headline-md' : 'text-headline-sm'}">${ui.escapeHtml(p.name)}</h2>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(p.institution)}</span>
+              <span class="font-mono text-mono-lg ${icon ? 'text-gold' : ''} tabular-nums">${p.scorePct}% · ${ui.formatDuration(p.timeSec)}</span>
+            </article>
+          `;
+        };
+        document.getElementById('lb-podium').innerHTML =
+          card(second, '2nd Position · Silver', 'bg-silver text-light-on-surface', 'bg-silver/15 border-2 border-silver', '', 'order-2 md:order-1', 'p-gutter-lg') +
+          card(first, '1st Position · Gold', 'bg-gold text-light-on-surface', 'bg-gold/15 border-2 border-gold shadow-lg', 'emoji_events', 'order-1 md:order-2', 'p-gutter-xl') +
+          card(third, '3rd Position · Bronze', 'bg-bronze text-white', 'bg-bronze/15 border-2 border-bronze', '', 'order-3', 'p-gutter-lg');
+
+        // Table
+        const filtered = stats.participants.filter((p) =>
+          !query ||
+          p.name.toLowerCase().includes(query) ||
+          p.institution.toLowerCase().includes(query)
+        ).slice(0, 10);
+
+        const body = document.getElementById('lb-table-body');
+        if (!filtered.length) {
+          body.innerHTML = `<tr><td colspan="6" class="px-gutter-md py-gutter-lg text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No participants match your search.</td></tr>`;
+          return;
+        }
+        body.innerHTML = filtered.map((p, idx) => {
+          const rank = stats.participants.indexOf(p) + 1;
+          const tierColor = p.certTier.includes('Winner') ? 'text-gold' : p.certTier.includes('Excellence') ? 'text-accent' : p.certTier.includes('Merit') ? 'text-success' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          return `
+            <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container-high/50">
+              <td class="px-gutter-md py-gutter-sm font-mono text-mono-md font-semibold">#${rank}</td>
+              <td class="px-gutter-md py-gutter-sm font-body text-body-md font-medium">${ui.escapeHtml(p.name)}</td>
+              <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(p.institution)}</td>
+              <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">${p.scorePct}% (${p.correct}/${p.total})</td>
+              <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">${ui.formatDuration(p.timeSec)}</td>
+              <td class="px-gutter-md py-gutter-sm font-label text-label-sm ${tierColor}">
+                ${p.certId ? `<a href="./verify.html?id=${encodeURIComponent(p.certId)}" class="hover:underline">${ui.escapeHtml(p.certTier)}</a>` : ui.escapeHtml(p.certTier)}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      select.addEventListener('change', render);
+      document.getElementById('lb-search').addEventListener('input', render);
+
+      document.getElementById('lb-export-btn').addEventListener('click', () => {
+        const stats = store.getQuizStats(select.value);
+        ui.downloadCsv(
+          `quizarena-leaderboard-${stats.quiz.id}.csv`,
+          ['Rank', 'Name', 'Institution', 'Email', 'Score %', 'Correct', 'Total', 'Time Taken', 'Certificate Tier', 'Certificate ID'],
+          stats.participants.map((p, i) => [i + 1, p.name, p.institution, p.email, p.scorePct, p.correct, p.total, ui.formatDuration(p.timeSec), p.certTier, p.certId || ''])
+        );
+      });
+
+      document.getElementById('lb-fullscreen-btn').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => ui.toast('Fullscreen blocked by browser.', 'warning'));
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

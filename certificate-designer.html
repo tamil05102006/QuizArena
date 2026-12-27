@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate Designer &amp; Criteria · QuizArena</title>
+  <link rel="manifest" href="./manifest.json">
+  <script>
+    (function(){try{var s=JSON.parse(localStorage.getItem('quizarena_saas_state_v2')||'{}');if(s.theme==='light')document.documentElement.classList.remove('dark');}catch(e){}})();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Studio Header -->
+    <header class="no-print border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <a href="./admin.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Admin Portal</span>
+        </a>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Certificate Designer</h1>
+          <span id="studio-subtitle" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Drag elements to customize your saved credential template</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <button id="ai-analyze-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container font-label text-label-md hover:opacity-90">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+          <span>AI Analyze Upload</span>
+        </button>
+        <button id="preview-pdf-btn" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Print PDF</button>
+        <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-9 h-9 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+        </button>
+        <button id="save-template-btn" type="button" class="px-gutter-lg py-gutter-xs rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">
+          Save Template
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-Pane Canva-Style Editor -->
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left Tool Rail -->
+      <aside class="no-print lg:col-span-3 border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-lowest p-gutter-md flex flex-col gap-gutter-md">
+        <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Theme Presets</h2>
+        <div class="grid grid-cols-2 gap-gutter-xs">
+          <button type="button" data-theme-preset="purple" class="theme-preset-btn p-2 rounded-md border-2 border-light-secondary bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-sm">Royal Purple</button>
+          <button type="button" data-theme-preset="gold" class="theme-preset-btn p-2 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-sm">Winner Gold</button>
+          <button type="button" data-theme-preset="cyan" class="theme-preset-btn p-2 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-sm">Midnight Cyan</button>
+          <button type="button" data-theme-preset="emerald" class="theme-preset-btn p-2 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-sm">Academic Green</button>
+        </div>
+
+        <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">Upload Assets</h2>
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <label class="cursor-pointer p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center gap-1 hover:border-accent">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+            <span class="font-label text-label-sm">Bg Img</span>
+            <input id="upload-bg" type="file" accept="image/*" class="hidden">
+          </label>
+          <label class="cursor-pointer p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center gap-1 hover:border-accent">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            <span class="font-label text-label-sm">Logo</span>
+            <input id="upload-logo" type="file" accept="image/*" class="hidden">
+          </label>
+          <label class="cursor-pointer p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center gap-1 hover:border-accent">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
+            <span class="font-label text-label-sm">Sign</span>
+            <input id="upload-sign" type="file" accept="image/*" class="hidden">
+          </label>
+        </div>
+
+        <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-md">Editable Labels</span>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Organization Header</span>
+            <input id="inp-org" type="text" class="px-2.5 py-1.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Certificate Heading</span>
+            <input id="inp-heading" type="text" class="px-2.5 py-1.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Signer Name</span>
+            <input id="inp-signer" type="text" class="px-2.5 py-1.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Signer Title</span>
+            <input id="inp-signer-title" type="text" class="px-2.5 py-1.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm">
+          </label>
+        </div>
+
+        <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md">Dynamic Placeholders</span>
+            <button id="toggle-sample-btn" type="button" class="font-label text-label-sm text-accent hover:underline">Preview Real</button>
+          </div>
+          <div class="flex flex-wrap gap-gutter-xs">
+            <button type="button" data-token="{{participant_name}}" class="token-chip px-2 py-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container font-mono text-label-sm hover:border hover:border-accent">{{participant_name}}</button>
+            <button type="button" data-token="{{competition_name}}" class="token-chip px-2 py-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container font-mono text-label-sm hover:border hover:border-accent">{{competition_name}}</button>
+            <button type="button" data-token="{{score_percent}}" class="token-chip px-2 py-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container font-mono text-label-sm hover:border hover:border-accent">{{score_percent}}</button>
+            <button type="button" data-token="{{certificate_id}}" class="token-chip px-2 py-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container font-mono text-label-sm hover:border hover:border-accent">{{certificate_id}}</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Live Canvas -->
+      <main class="lg:col-span-6 bg-light-surface-dim dark:bg-dark-surface-dim p-gutter-lg flex flex-col items-center justify-center gap-gutter-md overflow-auto">
+        <div class="no-print flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+          <button type="button" data-zoom="0.75" class="zoom-btn font-label text-label-md px-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">75%</button>
+          <button type="button" data-zoom="1" class="zoom-btn font-mono text-mono-md px-gutter-xs text-accent">100%</button>
+          <button type="button" data-zoom="1.15" class="zoom-btn font-label text-label-md px-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">115%</button>
+          <span class="text-light-outline-variant">|</span>
+          <button id="reset-pos-btn" type="button" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-accent">Reset Layout</button>
+        </div>
+
+        <!-- Certificate Canvas Frame -->
+        <div id="canvas-scaler" class="w-full max-w-2xl transition-transform duration-150 origin-center">
+          <div id="canvas-frame" class="print-only-cert relative w-full p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-4 shadow-xl flex flex-col items-center text-center gap-gutter-md cert-theme-purple overflow-hidden bg-cover bg-center">
+            <div class="relative z-10 flex items-center justify-between w-full">
+              <div class="flex items-center gap-2">
+                <img id="canvas-logo" alt="Institution logo" hidden class="w-9 h-9 rounded-md object-contain bg-white/90 p-0.5">
+                <span id="canvas-org" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">OFFICIAL CREDENTIAL</span>
+              </div>
+              <span class="material-symbols-outlined filled text-gold text-headline-md" aria-hidden="true">workspace_premium</span>
+            </div>
+
+            <span id="canvas-heading" class="qa-draggable relative z-10 font-label text-label-md text-accent uppercase tracking-widest">Certificate of Excellence</span>
+            <p id="canvas-subtext" class="relative z-10 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">This credential is proudly awarded to</p>
+
+            <div id="canvas-name-box" class="qa-draggable qa-selected relative z-10 px-gutter-lg py-gutter-xs rounded-md border-2 border-dashed border-accent bg-accent/10">
+              <span id="canvas-name" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface">{{participant_name}}</span>
+            </div>
+
+            <p id="canvas-body" class="relative z-10 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">
+              for achieving <strong id="canvas-score-tok" class="text-light-on-surface dark:text-dark-on-surface">{{score_percent}}</strong> in <strong id="canvas-comp-tok" class="text-light-on-surface dark:text-dark-on-surface">{{competition_name}}</strong> on Dec 27, 2026.
+            </p>
+
+            <div class="relative z-10 w-full pt-gutter-lg mt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-end justify-between gap-4">
+              <div class="qa-draggable flex flex-col items-start">
+                <img id="canvas-sign" alt="Signature" hidden class="h-9 mb-1 object-contain">
+                <span id="canvas-signer" class="font-label text-label-md">Authorized Signatory</span>
+                <span id="canvas-signer-title" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Competition Chair</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <div id="canvas-qr"></div>
+                <span id="canvas-cert-id" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{{certificate_id}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Properties & Certificate Criteria -->
+      <aside class="no-print lg:col-span-3 border-t lg:border-t-0 lg:border-l border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-lowest p-gutter-md flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-sm">
+          <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Text Properties</h2>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <select id="prop-font" aria-label="Font family" class="col-span-2 px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm">
+              <option value="Space Grotesk">Space Grotesk</option>
+              <option value="Inter">Inter</option>
+              <option value="Georgia, serif">Georgia Serif</option>
+              <option value="Red Hat Mono">Red Hat Mono</option>
+            </select>
+            <input id="prop-size" type="number" min="20" max="56" value="36" aria-label="Font size" class="px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm tabular-nums">
+            <div class="flex items-center gap-gutter-xs">
+              <button id="prop-bold" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">B</button>
+              <button id="prop-italic" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container font-label text-label-sm italic">I</button>
+              <button id="prop-underline" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container font-label text-label-sm underline">U</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Certificate Criteria Section -->
+        <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md uppercase">Certificate Criteria</h2>
+            <button id="add-rule-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm hover:opacity-90">+ Add Rule</button>
+          </div>
+          <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+            <input id="allow-multiple-chk" type="checkbox" class="rounded-sm text-light-primary dark:text-dark-primary">
+            <span class="font-body text-body-sm">Allow Multiple Certificates</span>
+          </label>
+          <div id="criteria-list" class="flex flex-col gap-gutter-xs"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="./js/store.js"></script>
+  <script src="./js/utils.js"></script>
+  <script>
+    (function () {
+      const store = window.QuizArenaStore;
+      const ui = window.QuizArenaUI;
+      let tpl = JSON.parse(JSON.stringify(store.getState().certificateTemplate));
+      let previewReal = false;
+
+      document.getElementById('canvas-qr').innerHTML = ui.generateQrSvg('QUIZARENA-PREVIEW', 56);
+
+      function syncInputsFromTemplate() {
+        document.getElementById('inp-org').value = tpl.orgHeader || '';
+        document.getElementById('inp-heading').value = tpl.heading || '';
+        document.getElementById('inp-signer').value = tpl.signerName || '';
+        document.getElementById('inp-signer-title').value = tpl.signerTitle || '';
+        document.getElementById('prop-font').value = tpl.fontFamily || 'Space Grotesk';
+        document.getElementById('prop-size').value = tpl.nameFontSize || 36;
+        document.getElementById('allow-multiple-chk').checked = Boolean(tpl.allowMultiple);
+      }
+
+      function renderCanvas() {
+        const frame = document.getElementById('canvas-frame');
+        frame.className = `print-only-cert relative w-full p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-4 shadow-xl flex flex-col items-center text-center gap-gutter-md overflow-hidden bg-cover bg-center cert-theme-${tpl.theme || 'purple'}`;
+        if (tpl.bgDataUrl) {
+          frame.style.backgroundImage = `linear-gradient(rgba(11,16,33,0.45), rgba(11,16,33,0.45)), url(${tpl.bgDataUrl})`;
+        } else {
+          frame.style.backgroundImage = '';
+        }
+
+        const logo = document.getElementById('canvas-logo');
+        if (tpl.logoDataUrl) { logo.src = tpl.logoDataUrl; logo.hidden = false; } else { logo.hidden = true; }
+        const sign = document.getElementById('canvas-sign');
+        if (tpl.signatureDataUrl) { sign.src = tpl.signatureDataUrl; sign.hidden = false; } else { sign.hidden = true; }
+
+        document.getElementById('canvas-org').textContent = tpl.orgHeader;
+        document.getElementById('canvas-heading').textContent = tpl.heading;
+        document.getElementById('canvas-signer').textContent = tpl.signerName;
+        document.getElementById('canvas-signer-title').textContent = tpl.signerTitle;
+
+        const nameEl = document.getElementById('canvas-name');
+        nameEl.textContent = previewReal ? 'Participant Name' : '{{participant_name}}';
+        nameEl.style.fontFamily = tpl.fontFamily;
+        nameEl.style.fontSize = `${tpl.nameFontSize}px`;
+        nameEl.style.fontWeight = tpl.bold ? '700' : '400';
+        nameEl.style.fontStyle = tpl.italic ? 'italic' : 'normal';
+        nameEl.style.textDecoration = tpl.underline ? 'underline' : 'none';
+
+        document.getElementById('canvas-score-tok').textContent = previewReal ? '92%' : '{{score_percent}}';
+        document.getElementById('canvas-comp-tok').textContent = previewReal ? 'Sample Competition' : '{{competition_name}}';
+        document.getElementById('canvas-cert-id').textContent = previewReal ? 'QA-2026-XXXX' : '{{certificate_id}}';
+
+        // Preset buttons active ring
+        document.querySelectorAll('.theme-preset-btn').forEach((b) => {
+          const active = b.getAttribute('data-theme-preset') === tpl.theme;
+          b.classList.toggle('border-2', active);
+          b.classList.toggle('border-accent', active);
+        });
+
+        // Style toggle buttons
+        const setToggle = (id, on) => {
+          const el = document.getElementById(id);
+          el.classList.toggle('bg-light-primary', on);
+          el.classList.toggle('dark:bg-dark-primary', on);
+          el.classList.toggle('text-light-on-primary', on);
+          el.classList.toggle('dark:text-dark-on-primary', on);
+          el.classList.toggle('bg-light-surface-container-high', !on);
+          el.classList.toggle('dark:bg-dark-surface-container', !on);
+        };
+        setToggle('prop-bold', tpl.bold);
+        setToggle('prop-italic', tpl.italic);
+        setToggle('prop-underline', tpl.underline);
+      }
+
+      function renderRules() {
+        const box = document.getElementById('criteria-list');
+        box.innerHTML = tpl.rules.map((r) => `
+          <div class="p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-label text-label-md truncate">${ui.escapeHtml(r.name)}</span>
+              <span class="font-body text-body-sm ${r.color === 'gold' ? 'text-gold' : r.color === 'accent' ? 'text-accent' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}">${ui.escapeHtml(r.type)}: ${ui.escapeHtml(r.condition)}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-toggle-rule="${ui.escapeHtml(r.id)}" aria-label="Toggle rule" class="text-${r.enabled ? 'success' : 'light-outline-variant'}">
+                <span class="material-symbols-outlined text-headline-sm">${r.enabled ? 'toggle_on' : 'toggle_off'}</span>
+              </button>
+              <button type="button" data-del-rule="${ui.escapeHtml(r.id)}" aria-label="Delete rule" class="text-light-on-surface-variant hover:text-danger">
+                <span class="material-symbols-outlined text-title-md">delete</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        box.querySelectorAll('[data-toggle-rule]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-toggle-rule');
+            const rule = tpl.rules.find((x) => x.id === id);
+            if (rule) { rule.enabled = !rule.enabled; renderRules(); }
+          });
+        });
+        box.querySelectorAll('[data-del-rule]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-del-rule');
+            tpl.rules = tpl.rules.filter((x) => x.id !== id);
+            renderRules();
+          });
+        });
+      }
+
+      // Drag and drop positioning for elements inside the certificate
+      document.querySelectorAll('.qa-draggable').forEach((el) => {
+        let startX = 0, startY = 0, curX = 0, curY = 0, dragging = false;
+        el.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          startX = e.clientX - curX;
+          startY = e.clientY - curY;
+          el.setPointerCapture(e.pointerId);
+          document.querySelectorAll('.qa-draggable').forEach((d) => d.classList.remove('qa-selected'));
+          el.classList.add('qa-selected');
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          curX = Math.max(-140, Math.min(140, e.clientX - startX));
+          curY = Math.max(-80, Math.min(80, e.clientY - startY));
+          el.style.transform = `translate(${curX}px, ${curY}px)`;
+        });
+        el.addEventListener('pointerup', () => { dragging = false; });
+        el.dataset.resetX = '0';
+        el._resetPos = () => { curX = 0; curY = 0; el.style.transform = ''; };
+      });
+
+      document.getElementById('reset-pos-btn').addEventListener('click', () => {
+        document.querySelectorAll('.qa-draggable').forEach((el) => el._resetPos && el._resetPos());
+        ui.toast('Layout reset to centered defaults.', 'info');
+      });
+
+      // Controls wiring
+      document.querySelectorAll('.theme-preset-btn').forEach((b) => {
+        b.addEventListener('click', () => { tpl.theme = b.getAttribute('data-theme-preset'); renderCanvas(); });
+      });
+      document.getElementById('inp-org').addEventListener('input', (e) => { tpl.orgHeader = e.target.value; renderCanvas(); });
+      document.getElementById('inp-heading').addEventListener('input', (e) => { tpl.heading = e.target.value; renderCanvas(); });
+      document.getElementById('inp-signer').addEventListener('input', (e) => { tpl.signerName = e.target.value; renderCanvas(); });
+      document.getElementById('inp-signer-title').addEventListener('input', (e) => { tpl.signerTitle = e.target.value; renderCanvas(); });
+      document.getElementById('prop-font').addEventListener('change', (e) => { tpl.fontFamily = e.target.value; renderCanvas(); });
+      document.getElementById('prop-size').addEventListener('input', (e) => { tpl.nameFontSize = Number(e.target.value) || 36; renderCanvas(); });
+      document.getElementById('prop-bold').addEventListener('click', () => { tpl.bold = !tpl.bold; renderCanvas(); });
+      document.getElementById('prop-italic').addEventListener('click', () => { tpl.italic = !tpl.italic; renderCanvas(); });
+      document.getElementById('prop-underline').addEventListener('click', () => { tpl.underline = !tpl.underline; renderCanvas(); });
+      document.getElementById('allow-multiple-chk').addEventListener('change', (e) => { tpl.allowMultiple = e.target.checked; });
+
+      document.getElementById('toggle-sample-btn').addEventListener('click', (e) => {
+        previewReal = !previewReal;
+        e.target.textContent = previewReal ? 'Show Tokens' : 'Preview Real';
+        renderCanvas();
+      });
+
+      document.querySelectorAll('.token-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          ui.toast(`Placeholder ${chip.getAttribute('data-token')} active on canvas.`, 'info');
+        });
+      });
+
+      // Zoom
+      document.querySelectorAll('.zoom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const z = Number(btn.getAttribute('data-zoom'));
+          document.getElementById('canvas-scaler').style.transform = `scale(${z})`;
+          document.querySelectorAll('.zoom-btn').forEach((x) => {
+            x.classList.remove('text-accent', 'font-mono');
+            x.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          });
+          btn.classList.add('text-accent', 'font-mono');
+          btn.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+        });
+      });
+
+      // File uploads
+      const bindUpload = (id, key, label) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            tpl[key] = reader.result;
+            renderCanvas();
+            ui.toast(`${label} applied to certificate!`, 'success');
+          };
+          reader.readAsDataURL(file);
+        });
+      };
+      bindUpload('upload-bg', 'bgDataUrl', 'Background template');
+      bindUpload('upload-logo', 'logoDataUrl', 'Logo');
+      bindUpload('upload-sign', 'signatureDataUrl', 'Signature');
+
+      // Add custom criteria rule modal
+      document.getElementById('add-rule-btn').addEventListener('click', () => {
+        ui.showModal('Add Certificate Criteria Rule', `
+          <div class="flex flex-col gap-3">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Rule Name</span><input id="mr-name" type="text" placeholder="e.g. Distinction Award" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Rule Type</span><select id="mr-type" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"><option value="Score">Score Threshold (%)</option><option value="Position">Leaderboard Position</option></select></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Minimum Score % or Position #</span><input id="mr-val" type="number" value="75" min="1" max="100" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
+          </div>
+        `, [
+          { label: 'Cancel', variant: 'secondary' },
+          {
+            label: 'Add Rule',
+            variant: 'primary',
+            onClick: (root) => {
+              const name = root.querySelector('#mr-name').value.trim() || 'Honor Award';
+              const type = root.querySelector('#mr-type').value;
+              const val = Number(root.querySelector('#mr-val').value) || 75;
+              tpl.rules.push({
+                id: 'r-' + Date.now(),
+                name,
+                type,
+                condition: type === 'Score' ? `${val}–100%` : `Rank #${val}`,
+                minScore: type === 'Score' ? val : 0,
+                position: type === 'Position' ? val : undefined,
+                enabled: true,
+                color: type === 'Position' ? 'gold' : 'accent',
+              });
+              renderRules();
+              ui.toast(`Added rule "${name}".`, 'success');
+            },
+          },
+        ]);
+      });
+
+      // AI Analyze simulation
+      document.getElementById('ai-analyze-btn').addEventListener('click', () => {
+        tpl.theme = 'gold';
+        tpl.fontFamily = 'Space Grotesk';
+        tpl.nameFontSize = 38;
+        tpl.bold = true;
+        document.querySelectorAll('.qa-draggable').forEach((el) => el._resetPos && el._resetPos());
+        syncInputsFromTemplate();
+        renderCanvas();
+        ui.toast('AI layout optimization complete — aligned header, recipient zone, and QR seal.', 'success');
+      });
+
+      document.getElementById('preview-pdf-btn').addEventListener('click', () => window.print());
+
+      document.getElementById('save-template-btn').addEventListener('click', () => {
+        store.update((s) => { s.certificateTemplate = JSON.parse(JSON.stringify(tpl)); });
+        ui.toast('Certificate template & criteria saved! Synced to Participant Portal.', 'success');
+      });
+
+      syncInputsFromTemplate();
+      renderCanvas();
+      renderRules();
+    })();
+  </script>
+</body>
+</html>

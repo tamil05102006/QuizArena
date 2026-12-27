@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Portal — Super Admin · QuizArena</title>
+  <link rel="manifest" href="./manifest.json">
+  <script>
+    (function(){try{var s=JSON.parse(localStorage.getItem('quizarena_saas_state_v2')||'{}');if(s.theme==='light')document.documentElement.classList.remove('dark');}catch(e){}})();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <!-- OWNER AUTH GATE (Username & Password — never hardcoded in source) -->
+  <div id="owner-auth-gate" hidden class="min-h-screen flex items-center justify-center p-gutter-lg qa-hero-glow">
+    <div class="w-full max-w-md p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <a href="./index.html" class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined filled text-title-lg" aria-hidden="true">shield</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md leading-tight">QuizArena Owner</span>
+            <span class="font-label text-label-sm text-accent">Super Admin · /owner</span>
+          </div>
+        </a>
+        <button id="owner-gate-theme-btn" type="button" data-theme-toggle aria-label="Toggle color mode" class="w-9 h-9 rounded-md bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+        </button>
+      </div>
+
+      <div id="owner-gate-setup-note" hidden class="p-3 rounded-md bg-accent/10 border border-accent/40 text-body-sm">
+        First-time setup: create your Owner <strong>username &amp; password</strong>. Credentials are salted and SHA-256 hashed locally (never hardcoded in source).
+      </div>
+
+      <!-- Owner Sign In Form -->
+      <form id="owner-login-form" class="flex flex-col gap-gutter-sm">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Owner Username (or Email)</span>
+          <input id="owner-login-user" type="text" required placeholder="Enter owner username" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Password</span>
+          <input id="owner-login-pass" type="password" required placeholder="Enter owner password" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        </label>
+        <button type="submit" class="mt-2 w-full py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Sign In to Owner Portal</button>
+      </form>
+
+      <!-- First-Time Owner Setup Form -->
+      <form id="owner-setup-form" hidden class="flex flex-col gap-gutter-sm">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Owner Full Name *</span>
+          <input id="owner-setup-name" type="text" required value="Tamilarasan T" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Owner Username *</span>
+          <input id="owner-setup-user" type="text" required minlength="3" placeholder="e.g. tamil_owner" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Owner Email (optional)</span>
+          <input id="owner-setup-email" type="email" placeholder="tamil05102006@gmail.com" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Password *</span>
+          <input id="owner-setup-pass" type="password" required minlength="6" placeholder="Minimum 6 characters" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm">Confirm Password *</span>
+          <input id="owner-setup-pass2" type="password" required minlength="6" placeholder="Repeat password" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        </label>
+        <button type="submit" class="mt-2 w-full py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Create Owner Login &amp; Enter</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="owner-shell" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Owner Sidebar -->
+    <aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-lowest p-gutter-md flex flex-col justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="./index.html" class="flex items-center gap-gutter-sm px-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined filled text-title-lg" aria-hidden="true">shield</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">QuizArena</span>
+            <span class="font-label text-label-sm text-accent">Owner · /owner</span>
+          </div>
+        </a>
+
+        <nav aria-label="Owner Navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto">
+          <button type="button" data-tab="overview" class="owner-nav-btn flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Overview</span>
+          </button>
+          <button type="button" data-tab="admins" class="owner-nav-btn flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span><span>Admin Management</span>
+          </button>
+          <button type="button" data-tab="plans" class="owner-nav-btn flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">subscriptions</span><span>Subscription Plans</span>
+          </button>
+          <button type="button" data-tab="trial" class="owner-nav-btn flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">hourglass_top</span><span>Free Trial Settings</span>
+          </button>
+          <button type="button" data-tab="payments" class="owner-nav-btn flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md whitespace-nowrap">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span><span>Payment Management</span>
+            </span>
+            <span id="nav-pending-badge" class="px-1.5 rounded-full bg-warning/20 text-light-on-surface dark:text-warning font-label text-label-sm tabular-nums">0</span>
+          </button>
+          <button type="button" data-tab="revenue" class="owner-nav-btn flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span><span>Revenue Reports</span>
+          </button>
+          <button type="button" data-tab="logs" class="owner-nav-btn flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>Activity Logs</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-gutter-xs pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <a href="./admin.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">swap_horiz</span><span>Switch to Admin Portal</span>
+        </a>
+        <button id="owner-logout-btn" type="button" class="w-full flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-error dark:text-dark-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col">
+          <h1 id="owner-page-title" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Super Admin Overview</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Platform-wide governance, subscriptions, and UPI payment approvals</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-10 h-10 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">account_circle</span>
+            <span id="owner-profile-label" class="hidden sm:inline font-label text-label-md">Tamilarasan T (Owner)</span>
+          </div>
+          <button id="owner-header-signout-btn" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-md bg-danger/15 border border-danger/40 text-danger font-label text-label-sm hover:bg-danger hover:text-white transition-colors whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- TAB: OVERVIEW -->
+        <section id="tab-overview" class="owner-tab flex flex-col gap-gutter-lg">
+          <div id="owner-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-gutter-md items-stretch"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+            <div class="lg:col-span-7 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-lg">Monthly Revenue Trend</h2>
+                <span class="font-label text-label-md text-success tabular-nums">Live Data</span>
+              </div>
+              <div id="owner-rev-chart" class="grid grid-cols-6 gap-gutter-md items-end h-48 pt-gutter-md"></div>
+            </div>
+
+            <div class="lg:col-span-5 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+              <h2 class="font-title text-title-lg">Expiring Subscriptions</h2>
+              <div id="expiring-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: ADMIN MANAGEMENT -->
+        <section id="tab-admins" class="owner-tab flex flex-col gap-gutter-md" hidden>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 class="font-headline text-headline-sm">Registered Admins</h2>
+            <input id="admin-search" type="search" placeholder="Search admin, email, or username..." class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-md">
+          </div>
+          <div class="w-full overflow-x-auto rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-high border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <tr>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md">Admin Name</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md">Email &amp; Phone</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md">Plan</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md">Status</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md">Expiry</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admins-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB: SUBSCRIPTION PLANS -->
+        <section id="tab-plans" class="owner-tab flex flex-col gap-gutter-lg" hidden>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-headline text-headline-sm">Subscription Plans</h2>
+            <button id="create-plan-btn" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">+ Create Plan</button>
+          </div>
+          <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch"></div>
+        </section>
+
+        <!-- TAB: FREE TRIAL SETTINGS + PROVIDE/REMOVE TRIAL ADMIN ACCOUNTS -->
+        <section id="tab-trial" class="owner-tab flex flex-col gap-gutter-lg" hidden>
+          <form id="trial-form" class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-sm">Free Trial Configuration</h2>
+              <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                <input id="ts-enabled" type="checkbox" class="rounded-sm text-light-primary dark:text-dark-primary">
+                <span class="font-label text-label-md">Free Trial Enabled</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md">Trial Duration (Days)</span>
+                <input id="ts-days" type="number" min="1" max="90" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md">Free Quiz Creation Limit</span>
+                <input id="ts-quizzes" type="number" min="1" max="50" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md">Maximum Participants</span>
+                <input id="ts-participants" type="number" min="10" max="10000" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md">Email Registration Limit</span>
+                <input id="ts-email" type="number" min="1" max="5" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md">Phone Registration Limit</span>
+                <input id="ts-phone" type="number" min="1" max="5" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-body-md tabular-nums">
+              </label>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Save Trial Settings</button>
+            </div>
+          </form>
+
+          <!-- Grant Free Trial Admin Account (Username & Password) -->
+          <form id="grant-trial-form" class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-accent/40 flex flex-col gap-gutter-md">
+            <div>
+              <h2 class="font-title text-title-lg">Provide Free Trial Admin Account</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Create a username and password for another organizer so they can log in to the Admin Portal and use the Free Trial immediately.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Admin Username *</span>
+                <input id="gt-user" type="text" required minlength="3" placeholder="e.g. trial_org1" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Password *</span>
+                <input id="gt-pass" type="password" required minlength="6" placeholder="Min 6 characters" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Phone Number</span>
+                <input id="gt-phone" type="tel" placeholder="+91 98765 43210" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Full Name (Optional)</span>
+                <input id="gt-name" type="text" placeholder="Organizer name" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Institution (Optional)</span>
+                <input id="gt-inst" type="text" placeholder="School or college" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Free Trial Days *</span>
+                <input id="gt-days" type="number" min="1" max="365" value="14" required class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums">
+              </label>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-gutter-lg py-gutter-sm rounded-md bg-accent text-[#003640] font-label text-label-lg hover:opacity-90">Add Free Trial Admin</button>
+            </div>
+          </form>
+
+          <!-- Manage Existing Free Trial Admins -->
+          <div class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg">Free Trial Admin Accounts (Add / Remove Trial)</h2>
+            <div id="trial-admins-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
+          </div>
+        </section>
+
+        <!-- TAB: PAYMENT MANAGEMENT -->
+        <section id="tab-payments" class="owner-tab grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg" hidden>
+          <form id="upi-form" class="lg:col-span-4 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg">UPI Payment Settings</h2>
+            <img id="owner-upi-qr-img" src="./assets/upi_qr_code.jpg" alt="QuizArena UPI QR Code" class="w-40 h-40 rounded-md object-cover mx-auto border border-light-outline-variant dark:border-dark-outline-variant">
+            <label class="cursor-pointer self-center px-gutter-md py-1 rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:border-accent">
+              Upload New QR
+              <input id="owner-upi-qr-upload" type="file" accept="image/*" class="hidden">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md">UPI ID</span>
+              <input id="upi-id" type="text" class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-md">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md">Payment Phone</span>
+              <input id="upi-phone" type="tel" class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-md">
+            </label>
+            <button type="submit" class="w-full py-gutter-xs rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Save UPI Details</button>
+          </form>
+
+          <div class="lg:col-span-8 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg">Payment Approvals &amp; History</h2>
+            <div id="payments-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
+          </div>
+        </section>
+
+        <!-- TAB: REVENUE REPORTS -->
+        <section id="tab-revenue" class="owner-tab p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md" hidden>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-headline text-headline-sm">Plan-wise Revenue Breakdown</h2>
+            <button id="export-rev-btn" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Export Excel</button>
+          </div>
+          <div id="rev-breakdown" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md"></div>
+        </section>
+
+        <!-- TAB: ACTIVITY LOGS -->
+        <section id="tab-logs" class="owner-tab p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md" hidden>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-headline-sm">Admin &amp; Owner Activity Logs</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Audit trail of registrations, billing approvals, quiz updates, and account changes.</p>
+            </div>
+            <button id="export-logs-btn" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Export Logs</button>
+          </div>
+          <div id="activity-logs-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/utils.js"></script>
+  <script src="./js/supabase-api.js"></script>
+  <script>
+    (function () {
+      const store = window.QuizArenaStore;
+      const ui = window.QuizArenaUI;
+      const api = window.QuizArenaAPI;
+      api.renderStatusBadge('header > div:last-child');
+      api.syncCatalogIntoLocalCache().then(() => {
+        if (syncOwnerGate()) renderAll();
+      });
+
+      const titles = {
+        overview: 'Super Admin Overview',
+        admins: 'Admin Management',
+        plans: 'Subscription Plans',
+        trial: 'Free Trial Settings',
+        payments: 'Payment Management',
+        revenue: 'Revenue Reports',
+        logs: 'Activity Logs',
+      };
+
+      function switchTab(target) {
+        document.querySelectorAll('.owner-tab').forEach((t) => t.setAttribute('hidden', ''));
+        document.getElementById('tab-' + target).removeAttribute('hidden');
+        document.getElementById('owner-page-title').textContent = titles[target] || 'Overview';
+        document.querySelectorAll('.owner-nav-btn').forEach((b) => {
+          const active = b.getAttribute('data-tab') === target;
+          b.classList.toggle('bg-light-primary', active);
+          b.classList.toggle('dark:bg-dark-primary', active);
+          b.classList.toggle('text-light-on-primary', active);
+          b.classList.toggle('dark:text-dark-on-primary', active);
+          b.classList.toggle('text-light-on-surface-variant', !active);
+          b.classList.toggle('dark:text-dark-on-surface-variant', !active);
+        });
+      }
+
+      document.querySelectorAll('.owner-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      function renderAll() {
+        const s = store.getState();
+        const activeAdmins = s.admins.filter((a) => a.status === 'Active').length;
+        const trialAdmins = s.admins.filter((a) => a.status === 'Trial').length;
+        const expiredAdmins = s.admins.filter((a) => a.status === 'Expired' || a.status === 'Suspended').length;
+        const pendingPayments = s.payments.filter((p) => p.status === 'Pending');
+        const approvedExtra = s.payments.filter((p) => p.status === 'Approved').reduce((sum, p) => sum + p.amount, 0);
+        const totalRevenue = s.revenueMonthly.reduce((sum, r) => sum + r.amount, 0) + approvedExtra;
+
+        document.getElementById('nav-pending-badge').textContent = pendingPayments.length;
+
+        // KPIs (real counts only — zero inflated baselines)
+        const kpis = [
+          { label: 'Total Admins', value: s.admins.length, cls: 'text-light-on-surface dark:text-dark-on-surface' },
+          { label: 'Active Admins', value: activeAdmins, cls: 'text-success' },
+          { label: 'Free Trial Users', value: trialAdmins, cls: 'text-accent' },
+          { label: 'Expired / Blocked', value: expiredAdmins, cls: 'text-danger' },
+          { label: 'Pending Payments', value: pendingPayments.length, cls: 'text-warning' },
+          { label: 'Total Revenue', value: `₹${totalRevenue.toLocaleString('en-IN')}`, cls: 'text-light-primary dark:text-dark-primary' },
+        ];
+        document.getElementById('owner-kpis').innerHTML = kpis.map((k) => `
+          <article class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${k.label}</span>
+            <span class="font-headline text-headline-md tabular-nums ${k.cls}">${k.value}</span>
+          </article>
+        `).join('');
+
+        // Revenue chart
+        const revChart = document.getElementById('owner-rev-chart');
+        if (!s.revenueMonthly.length) {
+          revChart.className = 'h-48 flex items-center justify-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          revChart.innerHTML = 'No revenue recorded yet. Approved payments will populate this chart.';
+        } else {
+          revChart.className = 'grid grid-cols-6 gap-gutter-md items-end h-48 pt-gutter-md';
+          const maxRev = Math.max(1, ...s.revenueMonthly.map((m) => m.amount));
+          revChart.innerHTML = s.revenueMonthly.map((m, i) => {
+            const h = Math.max(20, Math.round((m.amount / maxRev) * 100));
+            const col = i === s.revenueMonthly.length - 1 ? 'bg-accent' : i === s.revenueMonthly.length - 2 ? 'bg-light-primary dark:bg-dark-primary' : 'bg-light-secondary/60 dark:bg-dark-secondary/60';
+            return `
+              <div class="flex flex-col items-center gap-gutter-xs h-full justify-end" title="₹${m.amount.toLocaleString('en-IN')}">
+                <span class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">₹${(m.amount / 1000).toFixed(1)}k</span>
+                <div class="w-full rounded-t-sm ${col} transition-all duration-200" style="height:${Math.round(h * 0.72)}%"></div>
+                <span class="font-label text-label-sm">${m.month}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Expiring list
+        const expiring = s.admins.slice().sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 4);
+        document.getElementById('expiring-list').innerHTML = expiring.length ? expiring.map((a) => `
+          <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col min-w-0">
+              <span class="font-label text-label-lg truncate">${ui.escapeHtml(a.name)}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${ui.escapeHtml(a.institution)} · ${ui.escapeHtml(a.plan)}</span>
+            </div>
+            <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums ${a.daysLeft === 0 ? 'bg-danger/15 text-danger' : a.daysLeft <= 14 ? 'bg-warning/15 text-warning' : 'bg-success/15 text-success'}">${a.daysLeft === 0 ? 'Expired' : `${a.daysLeft}d left`}</span>
+          </div>
+        `).join('') : `<p class="py-6 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No admin subscriptions registered yet.</p>`;
+
+        // Admins Table
+        const query = document.getElementById('admin-search').value.trim().toLowerCase();
+        const filteredAdmins = s.admins.filter((a) =>
+          !query || a.name.toLowerCase().includes(query) || a.email.toLowerCase().includes(query) || a.username.toLowerCase().includes(query)
+        );
+        document.getElementById('admins-tbody').innerHTML = filteredAdmins.length ? filteredAdmins.map((a) => {
+          const badge = a.status === 'Active' ? 'bg-success/15 text-success' : a.status === 'Trial' ? 'bg-warning/15 text-warning' : 'bg-danger/15 text-danger';
+          return `
+            <tr>
+              <td class="px-gutter-md py-gutter-sm font-body text-body-md font-medium">${ui.escapeHtml(a.name)} <span class="text-body-sm text-light-on-surface-variant">(@${ui.escapeHtml(a.username)})</span></td>
+              <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(a.email)} · ${ui.escapeHtml(a.phone)}</td>
+              <td class="px-gutter-md py-gutter-sm font-body text-body-md">${ui.escapeHtml(a.plan)}</td>
+              <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${badge}">${ui.escapeHtml(a.status)}</span></td>
+              <td class="px-gutter-md py-gutter-sm font-body text-body-sm tabular-nums">${ui.formatDate(a.expiryDate)}</td>
+              <td class="px-gutter-md py-gutter-sm">
+                <div class="flex items-center gap-gutter-xs">
+                  <button type="button" data-adm-view="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">View</button>
+                  <button type="button" data-adm-trial="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-accent/20 text-accent font-label text-label-sm">${a.status === 'Trial' ? 'Remove Trial' : 'Add Trial'}</button>
+                  <button type="button" data-adm-extend="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary font-label text-label-sm text-light-on-primary dark:text-dark-on-primary">+30d</button>
+                  <button type="button" data-adm-expire="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-warning/20 text-light-on-surface dark:text-warning font-label text-label-sm">Expire</button>
+                  <button type="button" data-adm-toggle="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm ${a.status === 'Suspended' ? 'bg-success text-white' : 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'} font-label text-label-sm">${a.status === 'Suspended' ? 'Activate' : 'Suspend'}</button>
+                  <button type="button" data-adm-delete="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-danger text-white font-label text-label-sm hover:opacity-90">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('') : `<tr><td colspan="6" class="px-gutter-md py-6 text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No admins registered yet.</td></tr>`;
+
+        document.querySelectorAll('[data-adm-view]').forEach((b) => b.addEventListener('click', () => {
+          const adm = store.getState().admins.find((x) => x.id === b.getAttribute('data-adm-view'));
+          if (!adm) return;
+          ui.showModal('Admin Registration Details', `
+            <div class="grid grid-cols-2 gap-3 text-body-sm">
+              <div><span class="font-label text-light-on-surface-variant">Full Name</span><p class="font-medium mt-0.5">${ui.escapeHtml(adm.name)}</p></div>
+              <div><span class="font-label text-light-on-surface-variant">Username</span><p class="font-mono mt-0.5">@${ui.escapeHtml(adm.username)}</p></div>
+              <div><span class="font-label text-light-on-surface-variant">Institution</span><p class="mt-0.5">${ui.escapeHtml(adm.institution)}</p></div>
+              <div><span class="font-label text-light-on-surface-variant">Plan &amp; Status</span><p class="mt-0.5">${ui.escapeHtml(adm.plan)} (${ui.escapeHtml(adm.status)})</p></div>
+              <div><span class="font-label text-light-on-surface-variant">Email</span><p class="mt-0.5">${ui.escapeHtml(adm.email)}</p></div>
+              <div><span class="font-label text-light-on-surface-variant">Phone</span><p class="mt-0.5">${ui.escapeHtml(adm.phone)}</p></div>
+              <div><span class="font-label text-light-on-surface-variant">Expiry Date</span><p class="mt-0.5 tabular-nums">${ui.formatDate(adm.expiryDate)}</p></div>
+              <div><span class="font-label text-light-on-surface-variant">Days Remaining</span><p class="mt-0.5 tabular-nums">${adm.daysLeft} days</p></div>
+            </div>
+          `);
+        }));
+        document.querySelectorAll('[data-adm-trial]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-adm-trial');
+          let msg = '';
+          store.update((st) => {
+            const adm = st.admins.find((x) => x.id === id);
+            if (!adm) return;
+            if (adm.status === 'Trial') {
+              adm.status = 'Expired';
+              adm.daysLeft = 0;
+              adm.expiryDate = new Date().toISOString().slice(0, 10);
+              msg = `Removed free trial for @${adm.username} (data preserved).`;
+            } else {
+              const days = Number(st.trialSettings.durationDays || 14);
+              const exp = new Date();
+              exp.setDate(exp.getDate() + days);
+              adm.status = 'Trial';
+              adm.plan = 'Free Trial';
+              adm.daysLeft = days;
+              adm.expiryDate = exp.toISOString().slice(0, 10);
+              msg = `Granted ${days}-day free trial to @${adm.username}!`;
+            }
+          });
+          store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', msg);
+          renderAll();
+          ui.toast(msg, 'success');
+        }));
+        document.querySelectorAll('[data-adm-expire]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-adm-expire');
+          let name = '';
+          store.update((st) => {
+            const adm = st.admins.find((x) => x.id === id);
+            if (!adm) return;
+            name = adm.name;
+            adm.daysLeft = 0;
+            adm.status = 'Expired';
+            adm.expiryDate = new Date().toISOString().slice(0, 10);
+          });
+          store.logActivity('Tamilarasan T', 'Owner', `Expired subscription for ${name}`);
+          renderAll();
+          ui.toast(`Subscription expired for ${name} (data preserved).`, 'warning');
+        }));
+        document.querySelectorAll('[data-adm-extend]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-adm-extend');
+          store.update((st) => {
+            const adm = st.admins.find((x) => x.id === id);
+            if (!adm) return;
+            adm.daysLeft += 30;
+            adm.status = 'Active';
+            const d = new Date(adm.expiryDate);
+            d.setDate(d.getDate() + 30);
+            adm.expiryDate = d.toISOString().slice(0, 10);
+          });
+          renderAll();
+          ui.toast('Subscription extended by 30 days!', 'success');
+        }));
+        document.querySelectorAll('[data-adm-toggle]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-adm-toggle');
+          store.update((st) => {
+            const adm = st.admins.find((x) => x.id === id);
+            if (!adm) return;
+            adm.status = adm.status === 'Suspended' ? 'Active' : 'Suspended';
+          });
+          renderAll();
+          ui.toast('Admin account status updated.', 'info');
+        }));
+
+        function confirmDeleteAdmin(id) {
+          const adm = store.getState().admins.find((x) => x.id === id);
+          if (!adm) return;
+          ui.showModal('Delete Admin Account', `
+            <p class="text-body-md">Are you sure you want to permanently delete <strong>${ui.escapeHtml(adm.name)}</strong> (<span class="font-mono text-accent">@${ui.escapeHtml(adm.username)}</span>)? This action cannot be undone.</p>
+          `, [
+            { label: 'Cancel', variant: 'secondary' },
+            {
+              label: 'Delete Admin',
+              variant: 'danger',
+              onClick: () => {
+                store.update((st) => {
+                  st.admins = st.admins.filter((x) => x.id !== id);
+                  if (st.currentAdminId === id || (adm.email && st.currentAdminEmail === adm.email)) {
+                    st.currentAdminId = '';
+                    st.currentAdminEmail = '';
+                  }
+                });
+                store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', `Deleted admin account @${adm.username}`);
+                renderAll();
+                ui.toast(`Deleted admin @${adm.username}.`, 'info');
+              },
+            },
+          ]);
+        }
+
+        document.querySelectorAll('[data-adm-delete]').forEach((b) => b.addEventListener('click', () => {
+          confirmDeleteAdmin(b.getAttribute('data-adm-delete'));
+        }));
+
+        // Plans grid
+        document.getElementById('plans-grid').innerHTML = s.plans.map((p) => `
+          <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border ${p.featured ? 'border-2 border-light-primary dark:border-dark-primary' : 'border-light-outline-variant dark:border-dark-outline-variant'} flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="self-start px-gutter-sm py-gutter-xs rounded-full ${p.active ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'} font-label text-label-sm">${p.active ? 'Active' : 'Paused'} · ${ui.escapeHtml(p.cycle)}</span>
+              <h3 class="font-title text-title-lg mt-1">${ui.escapeHtml(p.name)}</h3>
+              <p class="font-headline text-headline-md ${p.featured ? 'text-accent' : 'text-light-primary dark:text-dark-primary'} tabular-nums">₹${Number(p.price).toLocaleString('en-IN')} / ${p.durationDays} days</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(p.features)}</p>
+            </div>
+            <button type="button" data-plan-toggle="${ui.escapeHtml(p.id)}" class="w-full py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:border-accent">${p.active ? 'Pause Plan' : 'Activate Plan'}</button>
+          </article>
+        `).join('');
+
+        document.querySelectorAll('[data-plan-toggle]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-plan-toggle');
+          store.update((st) => { const pl = st.plans.find((x) => x.id === id); if (pl) pl.active = !pl.active; });
+          renderAll();
+          ui.toast('Plan availability updated.', 'info');
+        }));
+
+        // Free Trial form
+        document.getElementById('ts-enabled').checked = s.trialSettings.enabled;
+        document.getElementById('ts-days').value = s.trialSettings.durationDays;
+        document.getElementById('ts-quizzes').value = s.trialSettings.maxQuizzes;
+        document.getElementById('ts-participants').value = s.trialSettings.maxParticipants;
+        document.getElementById('ts-email').value = s.trialSettings.emailLimit;
+        document.getElementById('ts-phone').value = s.trialSettings.phoneLimit;
+        document.getElementById('gt-days').value = s.trialSettings.durationDays;
+
+        // Free Trial Admin Accounts List (Add / Remove Trial)
+        const trialList = document.getElementById('trial-admins-list');
+        trialList.innerHTML = s.admins.length ? s.admins.map((a) => `
+          <div class="py-gutter-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg">${ui.escapeHtml(a.name)} <span class="font-mono text-body-sm text-accent">@${ui.escapeHtml(a.username)}</span></span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(a.phone || 'No phone')} · ${ui.escapeHtml(a.plan)} · ${a.daysLeft}d left</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${a.status === 'Trial' ? 'bg-accent/15 text-accent' : a.status === 'Active' ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}">${ui.escapeHtml(a.status)}</span>
+              ${a.status === 'Trial'
+                ? `<button type="button" data-tr-remove="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-warning/20 text-warning font-label text-label-sm">Remove Trial</button>`
+                : `<button type="button" data-tr-add="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-success text-white font-label text-label-sm">Add Trial (+${s.trialSettings.durationDays}d)</button>`}
+              <button type="button" data-tr-delete="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-danger text-white font-label text-label-sm">Delete</button>
+            </div>
+          </div>
+        `).join('') : `<p class="py-4 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No admin accounts yet. Use the form above to grant a Free Trial username &amp; password.</p>`;
+
+        trialList.querySelectorAll('[data-tr-delete]').forEach((b) => b.addEventListener('click', () => {
+          confirmDeleteAdmin(b.getAttribute('data-tr-delete'));
+        }));
+
+        trialList.querySelectorAll('[data-tr-remove]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-tr-remove');
+          let uname = '';
+          store.update((st) => {
+            const adm = st.admins.find((x) => x.id === id);
+            if (!adm) return;
+            uname = adm.username;
+            adm.status = 'Expired';
+            adm.daysLeft = 0;
+            adm.expiryDate = new Date().toISOString().slice(0, 10);
+          });
+          store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', `Removed free trial for @${uname}`);
+          renderAll();
+          ui.toast(`Free trial removed for @${uname}.`, 'warning');
+        }));
+        trialList.querySelectorAll('[data-tr-add]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-tr-add');
+          let uname = '';
+          const days = Number(store.getState().trialSettings.durationDays || 14);
+          store.update((st) => {
+            const adm = st.admins.find((x) => x.id === id);
+            if (!adm) return;
+            uname = adm.username;
+            const exp = new Date();
+            exp.setDate(exp.getDate() + days);
+            adm.status = 'Trial';
+            adm.plan = 'Free Trial';
+            adm.daysLeft = days;
+            adm.expiryDate = exp.toISOString().slice(0, 10);
+          });
+          store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', `Granted ${days}-day free trial to @${uname}`);
+          renderAll();
+          ui.toast(`Granted ${days}-day free trial to @${uname}!`, 'success');
+        }));
+
+        // UPI Settings
+        document.getElementById('upi-id').value = s.upiSettings.upiId;
+        document.getElementById('upi-phone').value = s.upiSettings.phone;
+        if (s.upiSettings.qrImage) document.getElementById('owner-upi-qr-img').src = s.upiSettings.qrImage;
+
+        // Activity Logs
+        const logs = s.activityLogs || [];
+        document.getElementById('activity-logs-list').innerHTML = logs.map((l) => `
+          <div class="py-gutter-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md">${ui.escapeHtml(l.action)}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(l.actor)} · ${ui.escapeHtml(l.role)}</span>
+            </div>
+            <span class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${ui.escapeHtml(l.time)}</span>
+          </div>
+        `).join('') || `<p class="py-4 text-body-sm text-light-on-surface-variant">No activity logged yet.</p>`;
+
+        // Payments list
+        document.getElementById('payments-list').innerHTML = s.payments.length ? s.payments.map((pay) => `
+          <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg">${ui.escapeHtml(pay.adminName)} · ${ui.escapeHtml(pay.planName)} (₹${Number(pay.amount).toLocaleString('en-IN')})</span>
+              <span class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant">TXN: ${ui.escapeHtml(pay.txnId)} · ${ui.escapeHtml(pay.proof)} · ${ui.escapeHtml(pay.date)}</span>
+            </div>
+            ${pay.status === 'Pending' ? `
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" data-pay-approve="${ui.escapeHtml(pay.id)}" class="px-gutter-md py-gutter-xs rounded-md bg-success text-white font-label text-label-md hover:opacity-90">Approve</button>
+                <button type="button" data-pay-reject="${ui.escapeHtml(pay.id)}" class="px-gutter-md py-gutter-xs rounded-md bg-danger text-white font-label text-label-md hover:opacity-90">Reject</button>
+              </div>
+            ` : `<span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${pay.status === 'Approved' ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}">${ui.escapeHtml(pay.status)}</span>`}
+          </div>
+        `).join('') : `<p class="py-6 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No payment requests submitted yet.</p>`;
+
+        document.querySelectorAll('[data-pay-approve]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-pay-approve');
+          store.update((st) => {
+            const pay = st.payments.find((x) => x.id === id);
+            if (!pay) return;
+            pay.status = 'Approved';
+            const adm = st.admins.find((a) => a.id === pay.adminId);
+            const plan = st.plans.find((p) => p.name === pay.planName);
+            if (adm) {
+              adm.status = 'Active';
+              adm.plan = pay.planName;
+              adm.daysLeft += plan ? plan.durationDays : 30;
+              const d = new Date();
+              d.setDate(d.getDate() + adm.daysLeft);
+              adm.expiryDate = d.toISOString().slice(0, 10);
+            }
+          });
+          renderAll();
+          ui.toast('Payment approved & admin subscription activated!', 'success');
+        }));
+        document.querySelectorAll('[data-pay-reject]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-pay-reject');
+          store.update((st) => { const pay = st.payments.find((x) => x.id === id); if (pay) pay.status = 'Rejected'; });
+          renderAll();
+          ui.toast('Payment proof rejected.', 'warning');
+        }));
+
+        // Revenue breakdown (real approved payment totals only)
+        const byPlan = {};
+        s.payments.filter((p) => p.status === 'Approved').forEach((p) => {
+          byPlan[p.planName] = (byPlan[p.planName] || 0) + Number(p.amount || 0);
+        });
+        const planKeys = Object.keys(byPlan);
+        document.getElementById('rev-breakdown').innerHTML = planKeys.length
+          ? planKeys.map((k) => `<div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high"><span class="font-label text-label-md text-light-on-surface-variant">${ui.escapeHtml(k)}</span><p class="font-headline text-headline-md tabular-nums mt-1">₹${byPlan[k].toLocaleString('en-IN')}</p></div>`).join('')
+          : `<div class="md:col-span-3 p-gutter-md rounded-md border border-dashed border-light-outline-variant text-body-sm text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No approved payments yet. Revenue totals will appear here after approving UPI requests.</div>`;
+      }
+
+      // Create Plan Modal
+      document.getElementById('create-plan-btn').addEventListener('click', () => {
+        ui.showModal('Create Subscription Plan', `
+          <div class="flex flex-col gap-3">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Plan Name</span><input id="np-name" type="text" placeholder="e.g. Quarterly Campus" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Price (₹ INR)</span><input id="np-price" type="number" value="499" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Duration (Days)</span><input id="np-days" type="number" value="90" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
+            </div>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Feature Summary</span><input id="np-feat" type="text" value="25 Quizzes · 2,000 Participants · Certificate Designer" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+          </div>
+        `, [
+          { label: 'Cancel', variant: 'secondary' },
+          {
+            label: 'Create Plan',
+            variant: 'primary',
+            onClick: (root) => {
+              const name = root.querySelector('#np-name').value.trim() || 'Custom Plan';
+              const price = Number(root.querySelector('#np-price').value) || 49;
+              const days = Number(root.querySelector('#np-days').value) || 30;
+              const features = root.querySelector('#np-feat').value.trim();
+              store.update((st) => {
+                st.plans.push({ id: 'plan-' + Date.now(), name, cycle: 'Custom', durationDays: days, price, maxQuizzes: 25, maxParticipants: 2000, features, active: true, featured: false });
+              });
+              renderAll();
+              ui.toast(`Plan "${name}" created!`, 'success');
+            },
+          },
+        ]);
+      });
+
+      document.getElementById('trial-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        store.update((st) => {
+          st.trialSettings = {
+            enabled: document.getElementById('ts-enabled').checked,
+            durationDays: Number(document.getElementById('ts-days').value) || 14,
+            maxQuizzes: Number(document.getElementById('ts-quizzes').value) || 3,
+            maxParticipants: Number(document.getElementById('ts-participants').value) || 100,
+            emailLimit: Number(document.getElementById('ts-email').value) || 1,
+            phoneLimit: Number(document.getElementById('ts-phone').value) || 1,
+          };
+        });
+        ui.toast('Free trial settings saved & synced to Admin Registration!', 'success');
+      });
+
+      document.getElementById('upi-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        store.update((st) => {
+          st.upiSettings.upiId = document.getElementById('upi-id').value.trim();
+          st.upiSettings.phone = document.getElementById('upi-phone').value.trim();
+        });
+        store.logActivity('Tamilarasan T', 'Owner', 'Updated UPI billing ID & phone settings');
+        ui.toast('UPI billing details saved!', 'success');
+      });
+
+      document.getElementById('owner-upi-qr-upload').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          store.update((st) => { st.upiSettings.qrImage = reader.result; });
+          store.logActivity('Tamilarasan T', 'Owner', 'Uploaded new UPI payment QR code');
+          renderAll();
+          ui.toast('UPI QR code updated!', 'success');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('export-logs-btn').addEventListener('click', () => {
+        const logs = store.getState().activityLogs || [];
+        ui.downloadCsv('quizarena-activity-logs.csv', ['Actor', 'Role', 'Action', 'Timestamp'],
+          logs.map((l) => [l.actor, l.role, l.action, l.time]));
+      });
+
+      document.getElementById('export-rev-btn').addEventListener('click', () => {
+        const s = store.getState();
+        ui.downloadCsv('quizarena-revenue-report.csv', ['Month', 'Revenue INR'], s.revenueMonthly.map((m) => [m.month, m.amount]));
+      });
+
+      // Grant Free Trial Admin Account form (username + password)
+      document.getElementById('grant-trial-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('gt-user').value.trim();
+        const pass = document.getElementById('gt-pass').value;
+        const phone = document.getElementById('gt-phone').value.trim();
+        const name = document.getElementById('gt-name').value.trim() || username;
+        const inst = document.getElementById('gt-inst').value.trim() || 'QuizArena';
+        const days = Math.max(1, Number(document.getElementById('gt-days').value) || 14);
+        const stNow = store.getState();
+        if (stNow.admins.some((a) => a.username && a.username.toLowerCase() === username.toLowerCase())) {
+          ui.toast(`Username "${username}" already exists.`, 'error');
+          return;
+        }
+        const passwordHash = await ui.hashPassword(pass);
+        const exp = new Date();
+        exp.setDate(exp.getDate() + days);
+        store.update((st) => {
+          st.admins.unshift({
+            id: 'adm-' + Date.now(),
+            name,
+            username,
+            institution: inst,
+            email: `${username.toLowerCase()}@trial.quizarena`,
+            phone,
+            passwordHash,
+            plan: 'Free Trial',
+            status: 'Trial',
+            expiryDate: exp.toISOString().slice(0, 10),
+            daysLeft: days,
+          });
+        });
+        store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', `Provided ${days}-day free trial admin @${username}`);
+        document.getElementById('grant-trial-form').reset();
+        renderAll();
+        ui.showModal('Free Trial Admin Created', `
+          <div class="flex flex-col gap-3 text-body-sm">
+            <p>Share these login details so the organizer can open the <strong>Admin Portal</strong> and use the <strong>${days}-day Free Trial</strong>:</p>
+            <div class="p-3 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high font-mono">
+              <div><strong>Portal:</strong> ${ui.escapeHtml(location.origin)}/admin.html</div>
+              <div><strong>Username:</strong> ${ui.escapeHtml(username)}</div>
+              <div><strong>Duration:</strong> ${days} days (expires ${ui.formatDate(exp)})</div>
+            </div>
+          </div>
+        `);
+      });
+
+      // Owner Auth Gate Logic — uses sessionStorage so Owner logs in every fresh session!
+      const OWNER_SESSION_KEY = 'qa_owner_session_active';
+      const ownerGate = document.getElementById('owner-auth-gate');
+      const ownerShell = document.getElementById('owner-shell');
+      const ownerLoginForm = document.getElementById('owner-login-form');
+      const ownerSetupForm = document.getElementById('owner-setup-form');
+      const ownerSetupNote = document.getElementById('owner-gate-setup-note');
+
+      function isOwnerSessionActive() {
+        try { return sessionStorage.getItem(OWNER_SESSION_KEY) === '1'; } catch { return false; }
+      }
+      function setOwnerSessionActive(val) {
+        try {
+          if (val) sessionStorage.setItem(OWNER_SESSION_KEY, '1');
+          else sessionStorage.removeItem(OWNER_SESSION_KEY);
+        } catch {}
+      }
+
+      function syncOwnerGate() {
+        const st = store.getState();
+        if (!st.ownerAccount) {
+          ownerGate.removeAttribute('hidden');
+          ownerShell.setAttribute('hidden', '');
+          ownerLoginForm.setAttribute('hidden', '');
+          ownerSetupForm.removeAttribute('hidden');
+          ownerSetupNote.removeAttribute('hidden');
+          return false;
+        }
+        if (!isOwnerSessionActive()) {
+          ownerGate.removeAttribute('hidden');
+          ownerShell.setAttribute('hidden', '');
+          ownerSetupForm.setAttribute('hidden', '');
+          ownerSetupNote.setAttribute('hidden', '');
+          ownerLoginForm.removeAttribute('hidden');
+          return false;
+        }
+        ownerGate.setAttribute('hidden', '');
+        ownerShell.removeAttribute('hidden');
+        document.getElementById('owner-profile-label').textContent = `${st.ownerAccount.fullName || st.ownerAccount.username} (Owner)`;
+        return true;
+      }
+
+      ownerSetupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fullName = document.getElementById('owner-setup-name').value.trim();
+        const username = document.getElementById('owner-setup-user').value.trim();
+        const email = document.getElementById('owner-setup-email').value.trim();
+        const p1 = document.getElementById('owner-setup-pass').value;
+        const p2 = document.getElementById('owner-setup-pass2').value;
+        if (p1 !== p2) { ui.toast('Passwords do not match.', 'error'); return; }
+        const passwordHash = await ui.hashPassword(p1);
+        store.update((st) => {
+          st.ownerAccount = { fullName, username, email, passwordHash };
+          st.ownerLoggedIn = false;
+        });
+        setOwnerSessionActive(true);
+        ownerSetupForm.reset();
+        ui.toast(`Owner account created! Signed in as @${username}`, 'success');
+        if (syncOwnerGate()) renderAll();
+      });
+
+      ownerLoginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('owner-login-user').value.trim();
+        const pass = document.getElementById('owner-login-pass').value;
+        const st = store.getState();
+        const oa = st.ownerAccount;
+        const lower = id.toLowerCase();
+        if (oa && (oa.username.toLowerCase() === lower || (oa.email && oa.email.toLowerCase() === lower))) {
+          const ok = await ui.verifyPassword(pass, oa.passwordHash);
+          if (!ok) { ui.toast('Incorrect owner password.', 'error'); return; }
+          setOwnerSessionActive(true);
+          ownerLoginForm.reset();
+          ui.toast(`Welcome back, ${oa.fullName || oa.username}!`, 'success');
+          if (syncOwnerGate()) renderAll();
+          return;
+        }
+        // Fallback: allow Supabase Auth owner login with email
+        if (api.getClient() && id.includes('@')) {
+          const res = await api.signIn(id, pass);
+          if (res.ok && await api.checkIsOwner()) {
+            setOwnerSessionActive(true);
+            ui.toast('Signed in via Supabase Owner Auth!', 'success');
+            if (syncOwnerGate()) renderAll();
+            return;
+          }
+        }
+        ui.toast('Invalid owner username or password.', 'error');
+      });
+
+      async function performOwnerSignOut() {
+        await api.signOut().catch(() => {});
+        setOwnerSessionActive(false);
+        store.update((s) => { s.ownerLoggedIn = false; });
+        ui.toast('Signed out of Owner Portal.', 'info');
+        syncOwnerGate();
+      }
+      document.getElementById('owner-logout-btn').addEventListener('click', performOwnerSignOut);
+      document.getElementById('owner-header-signout-btn').addEventListener('click', performOwnerSignOut);
+
+      document.getElementById('admin-search').addEventListener('input', renderAll);
+
+      if (syncOwnerGate()) renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate Verification · QuizArena</title>
+  <link rel="manifest" href="./manifest.json">
+  <script>
+    (function(){try{var s=JSON.parse(localStorage.getItem('quizarena_saas_state_v2')||'{}');if(s.theme==='light')document.documentElement.classList.remove('dark');}catch(e){}})();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <header class="no-print border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <a href="./index.html" class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined filled text-title-lg" aria-hidden="true">verified</span>
+        </div>
+        <span class="font-headline text-title-md">QuizArena Credential Verify</span>
+      </a>
+      <div class="flex items-center gap-gutter-sm">
+        <a href="./index.html" class="hidden sm:inline-flex font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary">Home</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-9 h-9 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto p-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Search / Verify Input -->
+      <section class="no-print p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-md">Verify Digital Certificate</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Enter a unique QuizArena Certificate ID to validate authenticity, score, and issuer details.</p>
+        </div>
+        <form id="verify-form" class="flex flex-col sm:flex-row gap-gutter-sm">
+          <input id="cert-id-input" type="text" placeholder="Enter Certificate ID (e.g. QA-2026-XXXXXX)" aria-label="Certificate ID" class="flex-1 px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-md uppercase">
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg whitespace-nowrap hover:opacity-90">Verify Credential</button>
+        </form>
+        <div id="sample-ids" class="flex flex-wrap items-center gap-gutter-xs text-body-sm"></div>
+      </section>
+
+      <!-- Verified Credential Result -->
+      <section id="verify-valid" hidden class="print-only-cert p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-2 border-success shadow-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex items-center gap-gutter-sm text-success">
+            <span class="material-symbols-outlined filled text-headline-md" aria-hidden="true">verified_user</span>
+            <span class="font-title text-title-lg">Authentic &amp; Verified Credential</span>
+          </div>
+          <span id="v-id" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Recipient Name</span>
+            <span id="v-recipient" class="font-headline text-headline-sm"></span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Awarded Tier</span>
+            <span id="v-tier" class="font-title text-title-lg text-gold"></span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Competition &amp; Issuer</span>
+            <span id="v-comp" class="font-body text-body-md"></span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Score &amp; Issue Date</span>
+            <span id="v-score" class="font-mono text-mono-md tabular-nums"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex items-center gap-gutter-md">
+            <div id="v-qr"></div>
+            <div class="flex flex-col">
+              <span id="v-signer" class="font-label text-label-md"></span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Permanent verifiable credential record</span>
+            </div>
+          </div>
+          <div class="no-print flex flex-wrap gap-gutter-sm">
+            <button id="copy-link-btn" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Copy Verify Link</button>
+            <button id="print-pdf-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Re-download PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Not Found State -->
+      <section id="verify-invalid" hidden class="p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-2 border-danger/60 flex flex-col items-center text-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-danger text-display-lg" aria-hidden="true">gpp_bad</span>
+        <h2 class="font-headline text-headline-sm">Certificate Not Found</h2>
+        <p id="invalid-msg" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">We could not find a matching credential in the registry. Double-check the Certificate ID and try again.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/utils.js"></script>
+  <script src="./js/supabase-api.js"></script>
+  <script>
+    (function () {
+      const store = window.QuizArenaStore;
+      const ui = window.QuizArenaUI;
+      const api = window.QuizArenaAPI;
+      api.renderStatusBadge('header > div:last-child');
+
+      async function renderCertificate(rawId) {
+        const id = String(rawId || '').trim().toUpperCase();
+        let cert = null;
+        let sourceLabel = 'Demo Registry';
+
+        // Check live Supabase database RPC first (no PII leak)
+        const live = await api.verifyCertificate(id);
+        if (live && live.found) {
+          cert = {
+            id: live.certificate_code,
+            recipient: live.recipient_name,
+            institution: live.institution,
+            competition: live.competition_title,
+            issuer: live.issuer_name,
+            tier: live.award_label,
+            scorePct: live.score_pct,
+            scoreDetail: live.score_detail,
+            date: ui.formatDate(live.issued_at),
+          };
+          sourceLabel = 'Verified via Supabase';
+        } else {
+          cert = store.getState().certificates[id] || null;
+        }
+
+        const validEl = document.getElementById('verify-valid');
+        const invalidEl = document.getElementById('verify-invalid');
+
+        if (!cert) {
+          validEl.setAttribute('hidden', '');
+          invalidEl.removeAttribute('hidden');
+          document.getElementById('invalid-msg').textContent = `No issued certificate found matching "${id}".`;
+          return;
+        }
+
+        invalidEl.setAttribute('hidden', '');
+        validEl.removeAttribute('hidden');
+        document.getElementById('v-id').textContent = `ID: ${cert.id} · ${sourceLabel}`;
+        document.getElementById('v-recipient').textContent = cert.recipient;
+        document.getElementById('v-tier').textContent = cert.tier;
+        document.getElementById('v-comp').textContent = `${cert.competition} · ${cert.institution}`;
+        document.getElementById('v-score').textContent = `${cert.scorePct}% (${cert.scoreDetail}) · ${cert.date}`;
+        document.getElementById('v-signer').textContent = `Signed by ${cert.issuer}`;
+        document.getElementById('v-qr').innerHTML = ui.generateQrSvg(cert.id, 72);
+        document.getElementById('cert-id-input').value = cert.id;
+      }
+
+      // Render sample ID quick chips
+      const sampleContainer = document.getElementById('sample-ids');
+      Object.keys(store.getState().certificates).slice(0, 5).forEach((id) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'px-2.5 py-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-label-sm hover:border-accent transition-colors';
+        chip.textContent = id;
+        chip.addEventListener('click', () => {
+          renderCertificate(id);
+          ui.toast(`Verified ${id}`, 'success');
+        });
+        sampleContainer.appendChild(chip);
+      });
+
+      const urlId = new URLSearchParams(window.location.search).get('id');
+      if (urlId) {
+        renderCertificate(urlId);
+      }
+
+      document.getElementById('verify-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('cert-id-input').value.trim().toUpperCase();
+        renderCertificate(id);
+      });
+
+      document.getElementById('print-pdf-btn').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('copy-link-btn').addEventListener('click', () => {
+        const id = document.getElementById('cert-id-input').value.trim().toUpperCase();
+        const link = `${location.origin}${location.pathname}?id=${encodeURIComponent(id)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(() => ui.toast('Verification link copied!', 'success')).catch(() => ui.toast('Ready to share: ?id=' + id, 'info'));
+        } else {
+          ui.toast('Share link with ?id=' + id, 'info');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

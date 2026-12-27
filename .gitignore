@@ -1,0 +1,14 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Vercel & build artifacts
+.vercel
+node_modules
+dist
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

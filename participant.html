@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Participant Portal — QuizArena</title>
+  <link rel="manifest" href="./manifest.json">
+  <script>
+    (function(){try{var s=JSON.parse(localStorage.getItem('quizarena_saas_state_v2')||'{}');if(s.theme==='light')document.documentElement.classList.remove('dark');}catch(e){}})();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col qa-hero-glow">
+
+    <!-- Header with Stage Switcher -->
+    <header class="no-print border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface/95 dark:bg-dark-surface/95 px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <a href="./index.html" class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined filled text-title-lg" aria-hidden="true">bolt</span>
+        </div>
+        <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">QuizArena Participant</span>
+      </a>
+
+      <nav aria-label="Participant Journey" class="flex flex-wrap items-center gap-gutter-xs">
+        <button type="button" data-stage="pin" class="stage-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">1. Join PIN</button>
+        <button type="button" data-stage="quiz" class="stage-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">2. Live Quiz</button>
+        <button type="button" data-stage="results" class="stage-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">3. Results</button>
+        <button type="button" data-stage="feedback" class="stage-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">4. Feedback</button>
+        <button type="button" data-stage="certificate" class="stage-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">5. Certificate</button>
+      </nav>
+
+      <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-9 h-9 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+      </button>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto p-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- STAGE 1: PIN ENTRY & REGISTRATION -->
+      <section id="stage-pin" class="participant-stage grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <div class="lg:col-span-5 p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-accent qa-live-dot"></span>
+            <span class="font-label text-label-md text-accent">Live Competition</span>
+          </div>
+          <h1 class="font-headline text-headline-md">Enter Quiz PIN</h1>
+          <input id="pin-input" type="text" maxlength="12" placeholder="Enter Quiz PIN" aria-label="Quiz PIN" class="px-gutter-md py-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-lg text-center tracking-widest focus:border-accent focus:ring-1 focus:ring-accent">
+          <div id="pin-preview" class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs"></div>
+          <div id="pin-chips" class="flex flex-wrap gap-1.5 items-center text-body-sm"></div>
+        </div>
+
+        <form id="registration-form" class="lg:col-span-7 p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg">Participant Registration</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No account required. Enter your details as they should appear on your QR-verified certificate.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Full Name</span>
+              <input id="part-name" type="text" required placeholder="Your full name" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Email Address</span>
+              <input id="part-email" type="email" required placeholder="you@email.com" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Phone Number</span>
+              <input id="part-phone" type="tel" placeholder="+91 00000 00000" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">College / Organization</span>
+              <input id="part-inst" type="text" required placeholder="College / Organization" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            </label>
+          </div>
+          <button type="submit" class="self-end px-gutter-xl py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Start Quiz →</button>
+        </form>
+      </section>
+
+      <!-- STAGE 2: DISTRACTION-FREE QUIZ INTERFACE -->
+      <section id="stage-quiz" class="participant-stage flex flex-col gap-gutter-md" hidden>
+        <div class="p-gutter-sm px-gutter-md rounded-md bg-warning/15 border border-warning/40 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-warning text-title-md" aria-hidden="true">security</span>
+            <span id="anti-cheat-banner" class="font-label text-label-md text-light-on-surface dark:text-warning">Tab-switch protection active (Warnings: 0 / 2)</span>
+          </div>
+          <span id="quiz-timer" class="font-mono text-mono-lg text-accent tabular-nums">45:00</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <div class="lg:col-span-8 p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+            <div class="flex items-center justify-between gap-2">
+              <span id="q-progress" class="font-label text-label-md text-accent tabular-nums">Question 1 of 8</span>
+              <button id="mark-review-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-warning/15 text-light-on-surface dark:text-warning font-label text-label-sm hover:opacity-90">Mark for Review</button>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+              <div id="q-progress-bar" class="h-full bg-accent transition-all duration-200" style="width: 12.5%"></div>
+            </div>
+            <h2 id="q-text" class="font-headline text-headline-sm">Loading question...</h2>
+            <img id="q-image" alt="Question illustration" hidden class="max-h-60 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant object-contain bg-light-surface-container-low dark:bg-dark-surface-container-high p-2">
+            <div id="q-options" class="flex flex-col gap-gutter-sm"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <button id="prev-q-btn" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-md">← Previous</button>
+              <div class="flex gap-gutter-sm">
+                <button id="next-q-btn" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-md">Next →</button>
+                <button id="submit-quiz-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Submit Quiz</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="lg:col-span-4 p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <h3 class="font-title text-title-md">Question Navigator</h3>
+            <div id="q-navigator" class="grid grid-cols-5 gap-gutter-xs"></div>
+            <div class="flex flex-wrap gap-3 pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant text-label-sm">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-success"></span> Answered</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-warning"></span> Review</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant"></span> Pending</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- STAGE 3: RESULTS & ANSWER REVIEW -->
+      <section id="stage-results" class="participant-stage flex flex-col gap-gutter-lg" hidden>
+        <div class="p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span id="res-status-badge" class="self-start px-gutter-sm py-gutter-xs rounded-full bg-success/15 text-light-on-surface dark:text-success font-label text-label-sm">Passed · Ranked #1</span>
+            <h2 id="res-score-headline" class="font-headline text-headline-lg tabular-nums">100% (8 / 8)</h2>
+            <p id="res-breakdown" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Correct: 8 · Wrong: 0 · Not Answered: 0 · Time: 0m 42s</p>
+          </div>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <a id="res-lb-link" href="./leaderboard.html" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">View Leaderboard</a>
+            <button type="button" onclick="goStage('feedback')" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Continue to Certificate →</button>
+          </div>
+        </div>
+        <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-lg">Answer Review</h3>
+          <div id="res-review-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: FEEDBACK -->
+      <form id="feedback-form" class="participant-stage p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md max-w-xl mx-auto w-full" hidden>
+        <h2 class="font-headline text-headline-sm">Quick Feedback to Unlock Certificate</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Rate your competition experience to generate your permanent QR-verified credential.</p>
+        <div id="star-rating" class="flex items-center gap-gutter-xs" role="group" aria-label="Star rating"></div>
+        <textarea id="feedback-comment" rows="3" placeholder="Share your experience with the competition..." class="w-full p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></textarea>
+        <button type="submit" class="self-end px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Submit &amp; Unlock Certificate</button>
+      </form>
+
+      <!-- STAGE 5: VERIFIED CERTIFICATE DOWNLOAD -->
+      <section id="stage-certificate" class="participant-stage flex flex-col items-center gap-gutter-lg" hidden>
+        <div id="cert-card" class="print-only-cert w-full max-w-2xl p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-4 border-gold shadow-xl text-center flex flex-col items-center gap-gutter-md">
+          <div class="w-full flex items-center justify-between">
+            <span id="cert-org" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">OFFICIAL CREDENTIAL</span>
+            <span class="material-symbols-outlined filled text-gold text-headline-md" aria-hidden="true">workspace_premium</span>
+          </div>
+          <span id="cert-tier-label" class="font-label text-label-md text-gold uppercase tracking-widest">Certificate of Achievement</span>
+          <p id="cert-subtext" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">This credential is proudly awarded to</p>
+          <h2 id="cert-recipient" class="font-headline text-headline-lg">{{participant_name}}</h2>
+          <p id="cert-details" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-lg">Complete a quiz to generate your personalized certificate.</p>
+          <div class="w-full flex flex-wrap items-end justify-between gap-gutter-md pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex flex-col items-start">
+              <span id="cert-signer-name" class="font-label text-label-md">Authorized Signatory</span>
+              <span id="cert-signer-title" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Competition Chair</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <div id="cert-qr"></div>
+              <div class="flex flex-col items-start">
+                <span class="font-label text-label-sm text-success">QR Verified</span>
+                <span id="cert-id-label" class="font-mono text-mono-md">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="no-print flex flex-wrap gap-gutter-md">
+          <button id="download-pdf-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Download PDF</button>
+          <a id="verify-cert-link" href="./verify.html" class="px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg hover:border-accent">Verify Credential</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/utils.js"></script>
+  <script src="./js/supabase-api.js"></script>
+  <script>
+    (function () {
+      const store = window.QuizArenaStore;
+      const ui = window.QuizArenaUI;
+      const api = window.QuizArenaAPI;
+      api.syncCatalogIntoLocalCache();
+      const letters = ['A', 'B', 'C', 'D'];
+
+      let activeQuiz = store.getState().quizzes[0] || null;
+      let participant = { name: '', email: '', phone: '', institution: '' };
+      let currentIndex = 0;
+      let answers = {}; // questionId -> optionIndex
+      let flagged = new Set();
+      let tabWarnings = 0;
+      let remainingSec = 45 * 60;
+      let timerHandle = null;
+      let startedAt = null;
+      let lastResult = null;
+      let rating = 5;
+
+      function goStage(stage) {
+        document.querySelectorAll('.participant-stage').forEach((s) => s.setAttribute('hidden', ''));
+        const el = document.getElementById('stage-' + stage) || document.getElementById('feedback-form');
+        if (stage === 'feedback') document.getElementById('feedback-form').removeAttribute('hidden');
+        else document.getElementById('stage-' + stage).removeAttribute('hidden');
+
+        document.querySelectorAll('.stage-btn').forEach((b) => {
+          b.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+          b.classList.add('bg-light-surface-container', 'dark:bg-dark-surface-container');
+        });
+        const activeBtn = document.querySelector('.stage-btn[data-stage="' + stage + '"]');
+        if (activeBtn) {
+          activeBtn.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+          activeBtn.classList.remove('bg-light-surface-container', 'dark:bg-dark-surface-container');
+        }
+        if (stage === 'certificate' && !lastResult) {
+          document.getElementById('cert-recipient').textContent = '{{participant_name}}';
+          document.getElementById('cert-id-label').textContent = '—';
+        }
+      }
+      window.goStage = goStage;
+
+      document.querySelectorAll('.stage-btn').forEach((btn) => {
+        btn.addEventListener('click', () => goStage(btn.getAttribute('data-stage')));
+      });
+
+      function updatePinPreview() {
+        const pin = document.getElementById('pin-input').value.trim();
+        const found = store.findQuizByPin(pin);
+        const check = store.isQuizPinActive(found);
+        const box = document.getElementById('pin-preview');
+        if (!check.ok) {
+          box.innerHTML = `<span class="font-title text-title-md text-warning">${ui.escapeHtml(check.reason)}</span><span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Try one of the active Quiz PINs below.</span>`;
+          activeQuiz = null;
+          return;
+        }
+        activeQuiz = found;
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-title text-title-md">${ui.escapeHtml(found.title)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-success/15 text-success font-label text-label-sm">${ui.escapeHtml(found.status)}</span>
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(found.institution)} · ${found.questions.length} Questions · ${found.durationMinutes} Minutes${found.negativeMarking ? ' · Negative Marking (-0.25)' : ''}</span>
+        `;
+      }
+
+      // Render quick PIN chips
+      const pinChips = document.getElementById('pin-chips');
+      store.getState().quizzes.forEach((q) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-label-sm hover:border-accent';
+        btn.textContent = q.pin;
+        btn.addEventListener('click', () => {
+          document.getElementById('pin-input').value = q.pin;
+          updatePinPreview();
+        });
+        pinChips.appendChild(btn);
+      });
+
+      const urlPin = new URLSearchParams(window.location.search).get('pin');
+      if (urlPin) document.getElementById('pin-input').value = urlPin;
+      document.getElementById('pin-input').addEventListener('input', updatePinPreview);
+      updatePinPreview();
+
+      // Anti-tab-switch protection listener
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && !document.getElementById('stage-quiz').hasAttribute('hidden')) {
+          tabWarnings++;
+          document.getElementById('anti-cheat-banner').textContent =
+            `Tab-switch detected! Protection active (Warnings: ${tabWarnings} / 2)`;
+          if (tabWarnings >= 2) {
+            ui.toast('Maximum tab-switch warnings reached — quiz auto-submitted!', 'error');
+            submitQuiz();
+          } else {
+            ui.toast(`Warning ${tabWarnings}/2: Stay on the quiz tab!`, 'warning');
+          }
+        }
+      });
+
+      function startTimer() {
+        clearInterval(timerHandle);
+        remainingSec = (activeQuiz.durationMinutes || 30) * 60;
+        startedAt = Date.now();
+        document.getElementById('quiz-timer').textContent = ui.formatTimer(remainingSec);
+        timerHandle = setInterval(() => {
+          if (document.getElementById('stage-quiz').hasAttribute('hidden')) return;
+          remainingSec = Math.max(0, remainingSec - 1);
+          document.getElementById('quiz-timer').textContent = ui.formatTimer(remainingSec);
+          if (remainingSec === 0) {
+            ui.toast('Time is up! Submitting your quiz.', 'warning');
+            submitQuiz();
+          }
+        }, 1000);
+      }
+
+      function renderQuestion() {
+        if (!activeQuiz || !activeQuiz.questions.length) return;
+        const q = activeQuiz.questions[currentIndex];
+        const total = activeQuiz.questions.length;
+        document.getElementById('q-progress').textContent = `Question ${currentIndex + 1} of ${total}`;
+        document.getElementById('q-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+        document.getElementById('q-text').textContent = q.text;
+        const qImg = document.getElementById('q-image');
+        if (q.imageUrl) { qImg.src = q.imageUrl; qImg.hidden = false; } else { qImg.hidden = true; qImg.removeAttribute('src'); }
+
+        const markBtn = document.getElementById('mark-review-btn');
+        if (flagged.has(q.id)) {
+          markBtn.textContent = 'Marked for Review ★';
+          markBtn.classList.add('bg-warning', 'text-[#1D1A22]');
+          markBtn.classList.remove('bg-warning/15');
+        } else {
+          markBtn.textContent = 'Mark for Review';
+          markBtn.classList.remove('bg-warning', 'text-[#1D1A22]');
+          markBtn.classList.add('bg-warning/15');
+        }
+
+        const selected = answers[q.id];
+        document.getElementById('q-options').innerHTML = q.options.map((opt, idx) => {
+          const isSel = selected === idx;
+          return `
+            <button type="button" data-opt="${idx}" class="quiz-opt-btn p-gutter-md rounded-md text-left transition-colors ${isSel
+              ? 'border-2 border-light-primary dark:border-dark-primary bg-light-primary/10 dark:bg-dark-primary/15 font-label text-label-lg'
+              : 'border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary'}">
+              <span class="font-mono font-semibold mr-2">${letters[idx]})</span>${ui.escapeHtml(opt)}
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            answers[q.id] = Number(btn.getAttribute('data-opt'));
+            renderQuestion();
+          });
+        });
+
+        // Navigator
+        document.getElementById('q-navigator').innerHTML = activeQuiz.questions.map((item, idx) => {
+          let cls = 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface';
+          if (flagged.has(item.id)) cls = 'bg-warning text-[#1D1A22]';
+          else if (answers[item.id] !== undefined) cls = 'bg-success text-white';
+          if (idx === currentIndex) cls += ' ring-2 ring-accent';
+          return `<button type="button" data-nav="${idx}" class="q-nav-btn p-gutter-xs text-center rounded-sm font-mono text-mono-md ${cls}">${idx + 1}</button>`;
+        }).join('');
+
+        document.querySelectorAll('.q-nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentIndex = Number(btn.getAttribute('data-nav'));
+            renderQuestion();
+          });
+        });
+
+        document.getElementById('prev-q-btn').disabled = currentIndex === 0;
+        document.getElementById('next-q-btn').disabled = currentIndex === total - 1;
+      }
+
+      document.getElementById('registration-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeQuiz) {
+          ui.toast('Enter a valid Quiz PIN before starting.', 'error');
+          return;
+        }
+        participant = {
+          name: document.getElementById('part-name').value.trim(),
+          email: document.getElementById('part-email').value.trim(),
+          phone: document.getElementById('part-phone').value.trim(),
+          institution: document.getElementById('part-inst').value.trim(),
+        };
+        currentIndex = 0;
+        answers = {};
+        flagged = new Set();
+        tabWarnings = 0;
+        document.getElementById('anti-cheat-banner').textContent = 'Tab-switch protection active (Warnings: 0 / 2)';
+        renderQuestion();
+        goStage('quiz');
+        startTimer();
+        ui.toast(`Started "${activeQuiz.title}" — good luck, ${participant.name}!`, 'info');
+      });
+
+      document.getElementById('mark-review-btn').addEventListener('click', () => {
+        const q = activeQuiz.questions[currentIndex];
+        if (flagged.has(q.id)) flagged.delete(q.id);
+        else flagged.add(q.id);
+        renderQuestion();
+      });
+
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+      });
+      document.getElementById('next-q-btn').addEventListener('click', () => {
+        if (currentIndex < activeQuiz.questions.length - 1) { currentIndex++; renderQuestion(); }
+      });
+
+      function submitQuiz() {
+        clearInterval(timerHandle);
+        const qs = activeQuiz.questions;
+        let correct = 0;
+        let wrong = 0;
+        let skipped = 0;
+        qs.forEach((q) => {
+          const ans = answers[q.id];
+          if (ans === undefined) skipped++;
+          else if (ans === q.answerIndex) correct++;
+          else wrong++;
+        });
+        let rawScore = correct - (activeQuiz.negativeMarking ? wrong * 0.25 : 0);
+        const scorePct = Math.max(0, Math.round((rawScore / Math.max(1, qs.length)) * 100));
+        const timeSec = Math.max(12, Math.round((Date.now() - (startedAt || Date.now())) / 1000));
+        const passed = scorePct >= (activeQuiz.passMark || 60);
+
+        const certId = store.generateCertId();
+        let rank = 1;
+        let tier = 'Participation Certificate';
+
+        store.update((s) => {
+          const quizRows = s.participants.filter((p) => p.quizId === activeQuiz.id);
+          const higher = quizRows.filter((p) => p.scorePct > scorePct || (p.scorePct === scorePct && p.timeSec < timeSec)).length;
+          rank = higher + 1;
+          tier = store.determineTier(scorePct, rank);
+
+          s.participants.push({
+            id: 'p-' + Date.now(),
+            quizId: activeQuiz.id,
+            name: participant.name,
+            institution: participant.institution,
+            email: participant.email,
+            phone: participant.phone,
+            scorePct,
+            correct,
+            total: qs.length,
+            timeSec,
+            status: passed ? 'Pass' : 'Fail',
+            certTier: tier,
+            certId,
+          });
+
+          s.certificates[certId] = {
+            id: certId,
+            recipient: participant.name,
+            institution: activeQuiz.institution,
+            competition: activeQuiz.title,
+            issuer: activeQuiz.organizer || 'QuizArena Admin',
+            tier: `#${rank} Position · ${tier}`,
+            scorePct,
+            scoreDetail: `${correct}/${qs.length}`,
+            date: ui.formatDate(new Date()),
+            quizId: activeQuiz.id,
+          };
+        });
+
+        lastResult = { certId, recipient: participant.name, scorePct, correct, wrong, skipped, total: qs.length, timeSec, rank, passed, tier, quizTitle: activeQuiz.title, institution: activeQuiz.institution };
+
+        // Populate results UI
+        const badge = document.getElementById('res-status-badge');
+        badge.textContent = `${passed ? 'Passed' : 'Completed'} · Position #${rank}`;
+        badge.className = `self-start px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${passed ? 'bg-success/15 text-light-on-surface dark:text-success' : 'bg-warning/15 text-light-on-surface dark:text-warning'}`;
+        document.getElementById('res-score-headline').textContent = `${scorePct}% (${correct} / ${qs.length})`;
+        document.getElementById('res-breakdown').textContent =
+          `Correct: ${correct} · Wrong: ${wrong} · Not Answered: ${skipped} · Time: ${ui.formatDuration(timeSec)}`;
+        document.getElementById('res-lb-link').href = `./leaderboard.html?quiz=${encodeURIComponent(activeQuiz.id)}`;
+
+        document.getElementById('res-review-list').innerHTML = qs.map((q, idx) => {
+          const userIdx = answers[q.id];
+          const isCorrect = userIdx === q.answerIndex;
+          const color = userIdx === undefined ? 'text-warning' : isCorrect ? 'text-success' : 'text-danger';
+          const icon = userIdx === undefined ? 'help' : isCorrect ? 'check_circle' : 'cancel';
+          return `
+            <div class="py-gutter-sm flex flex-col gap-1">
+              <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined ${color} text-title-md shrink-0 mt-0.5">${icon}</span>
+                <span class="font-label text-label-lg">Q${idx + 1}. ${ui.escapeHtml(q.text)}</span>
+              </div>
+              <div class="pl-7 text-body-sm flex flex-wrap gap-x-4 gap-y-1">
+                <span class="${color}">Your Answer: ${userIdx !== undefined ? letters[userIdx] + ') ' + ui.escapeHtml(q.options[userIdx]) : 'Not Answered'}</span>
+                <span class="text-success">Correct: ${letters[q.answerIndex]}) ${ui.escapeHtml(q.options[q.answerIndex])}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        renderCertificatePreview(lastResult);
+        goStage('results');
+        ui.toast(`Quiz submitted! Your score: ${scorePct}%`, 'success');
+      }
+
+      document.getElementById('submit-quiz-btn').addEventListener('click', submitQuiz);
+
+      // Star rating widget
+      function renderStars() {
+        const box = document.getElementById('star-rating');
+        box.innerHTML = [1, 2, 3, 4, 5].map((n) => `
+          <button type="button" data-star="${n}" aria-label="${n} star${n > 1 ? 's' : ''}" class="p-1 text-gold hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined ${n <= rating ? 'filled' : ''} text-headline-md">star</span>
+          </button>
+        `).join('');
+        box.querySelectorAll('button').forEach((b) => {
+          b.addEventListener('click', () => {
+            rating = Number(b.getAttribute('data-star'));
+            renderStars();
+          });
+        });
+      }
+      renderStars();
+
+      document.getElementById('feedback-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const comment = document.getElementById('feedback-comment').value.trim() || 'Great competition experience!';
+        store.update((s) => {
+          s.feedbackResponses.unshift({
+            id: 'fb-' + Date.now(),
+            quizId: activeQuiz.id,
+            name: participant.name,
+            rating,
+            comment,
+            date: ui.formatDate(new Date()),
+          });
+        });
+        ui.toast('Thank you! Your QR-verified certificate is unlocked.', 'success');
+        goStage('certificate');
+      });
+
+      function renderCertificatePreview(data) {
+        const tpl = store.getState().certificateTemplate || {};
+        const card = document.getElementById('cert-card');
+        card.className = `print-only-cert w-full max-w-2xl p-gutter-xl rounded-xl border-4 shadow-xl text-center flex flex-col items-center gap-gutter-md bg-light-surface-container-lowest dark:bg-dark-surface-container cert-theme-${tpl.theme || 'gold'}`;
+        document.getElementById('cert-org').textContent = tpl.orgHeader || `${data.institution.toUpperCase()} · OFFICIAL CREDENTIAL`;
+        document.getElementById('cert-tier-label').textContent = data.tier || tpl.heading || 'Certificate of Excellence';
+        document.getElementById('cert-subtext').textContent = tpl.subtext || 'This credential is proudly awarded to';
+        const recEl = document.getElementById('cert-recipient');
+        recEl.textContent = data.recipient;
+        recEl.style.fontFamily = tpl.fontFamily || 'Space Grotesk';
+        document.getElementById('cert-details').textContent =
+          `Position #${data.rank} (${data.scorePct}%) · ${data.quizTitle} · ${data.institution}`;
+        document.getElementById('cert-signer-name').textContent = tpl.signerName || 'Authorized Signatory';
+        document.getElementById('cert-signer-title').textContent = tpl.signerTitle || 'Competition Chair';
+        document.getElementById('cert-id-label').textContent = data.certId;
+        document.getElementById('cert-qr').innerHTML = ui.generateQrSvg(data.certId, 68);
+        document.getElementById('verify-cert-link').href = `./verify.html?id=${encodeURIComponent(data.certId)}`;
+      }
+
+      document.getElementById('download-pdf-btn').addEventListener('click', () => {
+        ui.toast('Opening print dialog — choose "Save as PDF" (Landscape).', 'info');
+        setTimeout(() => window.print(), 250);
+      });
+    })();
+  </script>
+</body>
+</html>

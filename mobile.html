@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4C1D95">
+  <title>Quiz Arena — Mobile PWA</title>
+  <link rel="manifest" href="./manifest.json">
+  <script>
+    (function(){try{var s=JSON.parse(localStorage.getItem('quizarena_saas_state_v2')||'{}');if(s.theme==='light')document.documentElement.classList.remove('dark');}catch(e){}})();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col justify-between border-x border-light-outline-variant/40 dark:border-dark-outline-variant/40 bg-light-background dark:bg-dark-background shadow-2xl">
+
+    <!-- Standalone PWA Top Bar -->
+    <header class="sticky top-0 z-20 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-sm flex items-center justify-between">
+      <a href="./index.html" class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined filled text-title-md" aria-hidden="true">emoji_events</span>
+        </div>
+        <span class="font-headline text-title-md">Quiz Arena</span>
+      </a>
+      <div class="flex items-center gap-gutter-xs">
+        <button id="pwa-install-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container font-label text-label-sm">Install App</button>
+        <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-8 h-8 rounded-md bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile App Content -->
+    <main class="flex-1 p-gutter-md flex flex-col gap-gutter-md">
+      <section class="p-gutter-lg rounded-xl bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex flex-col gap-gutter-sm shadow-md">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-accent qa-live-dot"></span>
+          <span class="font-label text-label-sm text-accent">Live Competition</span>
+        </div>
+        <h1 class="font-headline text-headline-lg-mobile">Compete. Score. Get Certified.</h1>
+        <form id="mobile-pin-form" class="flex gap-gutter-xs pt-gutter-xs">
+          <input id="mobile-pin-input" type="text" maxlength="12" placeholder="Quiz PIN" aria-label="Quiz PIN" class="flex-1 min-w-0 px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-mono text-mono-lg text-center tracking-widest">
+          <button type="submit" class="px-gutter-md py-gutter-sm rounded-md bg-accent text-[#003640] font-label text-label-lg flex items-center whitespace-nowrap">Join</button>
+        </form>
+      </section>
+
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <article class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Active Quizzes</span>
+          <span id="mob-quiz-count" class="font-headline text-headline-md tabular-nums">3</span>
+        </article>
+        <a href="./verify.html" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs hover:border-accent">
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Verified Certs</span>
+          <span id="mob-cert-count" class="font-headline text-headline-md text-accent tabular-nums">5</span>
+        </a>
+      </section>
+
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md">Competitions</h2>
+          <a href="./leaderboard.html" class="font-label text-label-sm text-accent hover:underline">Leaderboard →</a>
+        </div>
+        <div id="mob-quiz-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+    </main>
+
+    <!-- Bottom PWA Navigation -->
+    <nav aria-label="Mobile Navigation" class="sticky bottom-0 z-20 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs grid grid-cols-4 gap-gutter-xs">
+      <a href="./index.html" class="flex flex-col items-center py-gutter-xs text-light-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined filled text-title-lg" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="./participant.html" class="flex flex-col items-center py-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+        <span class="font-label text-label-sm">Join PIN</span>
+      </a>
+      <a href="./admin.html" class="flex flex-col items-center py-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">admin_panel_settings</span>
+        <span class="font-label text-label-sm">Admin</span>
+      </a>
+      <a href="./verify.html" class="flex flex-col items-center py-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">verified</span>
+        <span class="font-label text-label-sm">Verify</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="./js/store.js"></script>
+  <script src="./js/utils.js"></script>
+  <script>
+    (function () {
+      const store = window.QuizArenaStore;
+      const ui = window.QuizArenaUI;
+      const state = store.getState();
+
+      document.getElementById('mob-quiz-count').textContent = state.quizzes.length;
+      document.getElementById('mob-cert-count').textContent = Object.keys(state.certificates).length;
+
+      document.getElementById('mob-quiz-list').innerHTML = state.quizzes.length
+        ? state.quizzes.map((q) => `
+          <a href="./participant.html?pin=${encodeURIComponent(q.pin)}" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3 hover:border-accent">
+            <div class="flex flex-col min-w-0">
+              <span class="font-label text-label-lg truncate">${ui.escapeHtml(q.title)}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${q.durationMinutes} mins · ${q.questions.length} Qs · PIN ${ui.escapeHtml(q.pin)}</span>
+            </div>
+            <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-full ${q.status === 'Published' ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'} font-label text-label-sm">${ui.escapeHtml(q.status)}</span>
+          </a>
+        `).join('')
+        : `<p class="p-gutter-md rounded-lg border border-dashed border-light-outline-variant text-body-sm text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No live competitions yet. Check back soon or create one in Admin Portal.</p>`;
+
+      document.getElementById('mobile-pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pin = document.getElementById('mobile-pin-input').value.trim();
+        const quiz = store.findQuizByPin(pin);
+        if (!quiz) {
+          ui.toast(`Quiz PIN "${pin}" not found.`, 'warning');
+          return;
+        }
+        window.location.href = `./participant.html?pin=${encodeURIComponent(quiz.pin)}`;
+      });
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+      document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt = null;
+        } else {
+          ui.toast('Add QuizArena to your Home Screen from your browser menu to install as an app!', 'info');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "Quiz Arena",
+  "short_name": "Quiz Arena",
+  "description": "Live quiz competitions, multi-portal SaaS governance, and QR-verifiable digital certificates.",
+  "start_url": "./mobile.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B1021",
+  "theme_color": "#4C1D95",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%234C1D95'/%3E%3Cpath d='M56 54h80v22c0 26-18 46-40 48-22-2-40-22-40-48V54zm20 78h40v14H76v-14zm-14 20h68v12H62v-12z' fill='%2306B6D4'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%234C1D95'/%3E%3Cpath d='M150 144h212v60c0 68-48 122-106 128-58-6-106-60-106-128v-60zm52 208h108v36H202v-36zm-36 52h180v32H166v-32z' fill='%2306B6D4'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%234C1D95'/%3E%3Cpath d='M176 168h160v46c0 50-36 90-80 94-44-4-80-44-80-94v-46zm40 156h80v28h-80v-28zm-28 40h136v24H188v-24z' fill='%2306B6D4'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
