@@ -17,8 +17,8 @@
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
-  <!-- OWNER AUTH GATE (Username & Password — never hardcoded in source) -->
-  <div id="owner-auth-gate" hidden class="min-h-screen flex items-center justify-center p-gutter-lg qa-hero-glow">
+  <!-- OWNER AUTH GATE (Single Owner — server-side bcrypt verification via Supabase RPC; no credentials in frontend) -->
+  <div id="owner-auth-gate" class="min-h-screen flex items-center justify-center p-gutter-lg qa-hero-glow">
     <div class="w-full max-w-md p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-xl flex flex-col gap-gutter-md">
       <div class="flex items-center justify-between">
         <a href="./index.html" class="flex items-center gap-gutter-sm">
@@ -35,51 +35,26 @@
         </button>
       </div>
 
-      <div id="owner-gate-setup-note" hidden class="p-3 rounded-md bg-accent/10 border border-accent/40 text-body-sm">
-        First-time setup: create your Owner <strong>username &amp; password</strong>. Credentials are salted and SHA-256 hashed locally (never hardcoded in source).
-      </div>
+      <p class="p-3 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        Restricted single-owner portal. Sign in with the authorized owner <strong>username &amp; password</strong> only.
+      </p>
 
-      <!-- Owner Sign In Form -->
-      <form id="owner-login-form" class="flex flex-col gap-gutter-sm">
+      <!-- Single Owner Sign In Form -->
+      <form id="owner-login-form" class="flex flex-col gap-gutter-sm" autocomplete="off">
         <label class="flex flex-col gap-1">
-          <span class="font-label text-label-sm">Owner Username (or Email)</span>
-          <input id="owner-login-user" type="text" required placeholder="Enter owner username" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="font-label text-label-sm">Owner Username</span>
+          <input id="owner-login-user" type="text" required autocomplete="off" placeholder="Enter owner username" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
         </label>
         <label class="flex flex-col gap-1">
           <span class="font-label text-label-sm">Password</span>
-          <input id="owner-login-pass" type="password" required placeholder="Enter owner password" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <input id="owner-login-pass" type="password" required autocomplete="current-password" placeholder="Enter owner password" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
         </label>
-        <button type="submit" class="mt-2 w-full py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Sign In to Owner Portal</button>
-      </form>
-
-      <!-- First-Time Owner Setup Form -->
-      <form id="owner-setup-form" hidden class="flex flex-col gap-gutter-sm">
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-sm">Owner Full Name *</span>
-          <input id="owner-setup-name" type="text" required value="Tamilarasan T" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-sm">Owner Username *</span>
-          <input id="owner-setup-user" type="text" required minlength="3" placeholder="e.g. tamil_owner" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-sm">Owner Email (optional)</span>
-          <input id="owner-setup-email" type="email" placeholder="tamil05102006@gmail.com" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-sm">Password *</span>
-          <input id="owner-setup-pass" type="password" required minlength="6" placeholder="Minimum 6 characters" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-sm">Confirm Password *</span>
-          <input id="owner-setup-pass2" type="password" required minlength="6" placeholder="Repeat password" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
-        </label>
-        <button type="submit" class="mt-2 w-full py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Create Owner Login &amp; Enter</button>
+        <button id="owner-login-submit" type="submit" class="mt-2 w-full py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Sign In to Owner Portal</button>
       </form>
     </div>
   </div>
 
-  <div id="owner-shell" class="min-h-screen flex flex-col lg:flex-row">
+  <div id="owner-shell" hidden class="min-h-screen flex flex-col lg:flex-row">
 
     <!-- Owner Sidebar -->
     <aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-lowest p-gutter-md flex flex-col justify-between gap-gutter-lg">
@@ -145,7 +120,7 @@
           </button>
           <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
             <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">account_circle</span>
-            <span id="owner-profile-label" class="hidden sm:inline font-label text-label-md">Tamilarasan T (Owner)</span>
+            <span id="owner-profile-label" class="hidden sm:inline font-label text-label-md">Owner</span>
           </div>
           <button id="owner-header-signout-btn" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-md bg-danger/15 border border-danger/40 text-danger font-label text-label-sm hover:bg-danger hover:text-white transition-colors whitespace-nowrap">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
@@ -510,7 +485,7 @@
               msg = `Granted ${days}-day free trial to @${adm.username}!`;
             }
           });
-          store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', msg);
+          store.logActivity(getOwnerDisplayName(), 'Owner', msg);
           renderAll();
           ui.toast(msg, 'success');
         }));
@@ -525,7 +500,7 @@
             adm.status = 'Expired';
             adm.expiryDate = new Date().toISOString().slice(0, 10);
           });
-          store.logActivity('Tamilarasan T', 'Owner', `Expired subscription for ${name}`);
+          store.logActivity(getOwnerDisplayName(), 'Owner', `Expired subscription for ${name}`);
           renderAll();
           ui.toast(`Subscription expired for ${name} (data preserved).`, 'warning');
         }));
@@ -572,7 +547,7 @@
                     st.currentAdminEmail = '';
                   }
                 });
-                store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', `Deleted admin account @${adm.username}`);
+                store.logActivity(getOwnerDisplayName(), 'Owner', `Deleted admin account @${adm.username}`);
                 renderAll();
                 ui.toast(`Deleted admin @${adm.username}.`, 'info');
               },
@@ -646,7 +621,7 @@
             adm.daysLeft = 0;
             adm.expiryDate = new Date().toISOString().slice(0, 10);
           });
-          store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', `Removed free trial for @${uname}`);
+          store.logActivity(getOwnerDisplayName(), 'Owner', `Removed free trial for @${uname}`);
           renderAll();
           ui.toast(`Free trial removed for @${uname}.`, 'warning');
         }));
@@ -665,7 +640,7 @@
             adm.daysLeft = days;
             adm.expiryDate = exp.toISOString().slice(0, 10);
           });
-          store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', `Granted ${days}-day free trial to @${uname}`);
+          store.logActivity(getOwnerDisplayName(), 'Owner', `Granted ${days}-day free trial to @${uname}`);
           renderAll();
           ui.toast(`Granted ${days}-day free trial to @${uname}!`, 'success');
         }));
@@ -793,7 +768,7 @@
           st.upiSettings.upiId = document.getElementById('upi-id').value.trim();
           st.upiSettings.phone = document.getElementById('upi-phone').value.trim();
         });
-        store.logActivity('Tamilarasan T', 'Owner', 'Updated UPI billing ID & phone settings');
+        store.logActivity(getOwnerDisplayName(), 'Owner', 'Updated UPI billing ID & phone settings');
         ui.toast('UPI billing details saved!', 'success');
       });
 
@@ -803,7 +778,7 @@
         const reader = new FileReader();
         reader.onload = () => {
           store.update((st) => { st.upiSettings.qrImage = reader.result; });
-          store.logActivity('Tamilarasan T', 'Owner', 'Uploaded new UPI payment QR code');
+          store.logActivity(getOwnerDisplayName(), 'Owner', 'Uploaded new UPI payment QR code');
           renderAll();
           ui.toast('UPI QR code updated!', 'success');
         };
@@ -853,7 +828,7 @@
             daysLeft: days,
           });
         });
-        store.logActivity((store.getState().ownerAccount || {}).fullName || 'Owner', 'Owner', `Provided ${days}-day free trial admin @${username}`);
+        store.logActivity(getOwnerDisplayName(), 'Owner', `Provided ${days}-day free trial admin @${username}`);
         document.getElementById('grant-trial-form').reset();
         renderAll();
         ui.showModal('Free Trial Admin Created', `
@@ -868,94 +843,72 @@
         `);
       });
 
-      // Owner Auth Gate Logic — uses sessionStorage so Owner logs in every fresh session!
+      // Strict Single-Owner Auth Gate — verified exclusively on Supabase server (bcrypt + rate-limit).
+      // No setup form, no local password cache, and no alternate email login are permitted.
       const OWNER_SESSION_KEY = 'qa_owner_session_active';
+      const OWNER_NAME_KEY = 'qa_owner_display_name';
       const ownerGate = document.getElementById('owner-auth-gate');
       const ownerShell = document.getElementById('owner-shell');
       const ownerLoginForm = document.getElementById('owner-login-form');
-      const ownerSetupForm = document.getElementById('owner-setup-form');
-      const ownerSetupNote = document.getElementById('owner-gate-setup-note');
+      const ownerLoginBtn = document.getElementById('owner-login-submit');
 
+      function getOwnerDisplayName() {
+        try { return sessionStorage.getItem(OWNER_NAME_KEY) || 'Owner'; } catch { return 'Owner'; }
+      }
       function isOwnerSessionActive() {
         try { return sessionStorage.getItem(OWNER_SESSION_KEY) === '1'; } catch { return false; }
       }
-      function setOwnerSessionActive(val) {
+      function setOwnerSessionActive(val, displayName) {
         try {
-          if (val) sessionStorage.setItem(OWNER_SESSION_KEY, '1');
-          else sessionStorage.removeItem(OWNER_SESSION_KEY);
+          if (val) {
+            sessionStorage.setItem(OWNER_SESSION_KEY, '1');
+            if (displayName) sessionStorage.setItem(OWNER_NAME_KEY, displayName);
+          } else {
+            sessionStorage.removeItem(OWNER_SESSION_KEY);
+            sessionStorage.removeItem(OWNER_NAME_KEY);
+          }
         } catch {}
       }
 
       function syncOwnerGate() {
-        const st = store.getState();
-        if (!st.ownerAccount) {
-          ownerGate.removeAttribute('hidden');
-          ownerShell.setAttribute('hidden', '');
-          ownerLoginForm.setAttribute('hidden', '');
-          ownerSetupForm.removeAttribute('hidden');
-          ownerSetupNote.removeAttribute('hidden');
-          return false;
-        }
         if (!isOwnerSessionActive()) {
           ownerGate.removeAttribute('hidden');
           ownerShell.setAttribute('hidden', '');
-          ownerSetupForm.setAttribute('hidden', '');
-          ownerSetupNote.setAttribute('hidden', '');
-          ownerLoginForm.removeAttribute('hidden');
           return false;
         }
         ownerGate.setAttribute('hidden', '');
         ownerShell.removeAttribute('hidden');
-        document.getElementById('owner-profile-label').textContent = `${st.ownerAccount.fullName || st.ownerAccount.username} (Owner)`;
+        document.getElementById('owner-profile-label').textContent = `${getOwnerDisplayName()} (Owner)`;
         return true;
       }
 
-      ownerSetupForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fullName = document.getElementById('owner-setup-name').value.trim();
-        const username = document.getElementById('owner-setup-user').value.trim();
-        const email = document.getElementById('owner-setup-email').value.trim();
-        const p1 = document.getElementById('owner-setup-pass').value;
-        const p2 = document.getElementById('owner-setup-pass2').value;
-        if (p1 !== p2) { ui.toast('Passwords do not match.', 'error'); return; }
-        const passwordHash = await ui.hashPassword(p1);
-        store.update((st) => {
-          st.ownerAccount = { fullName, username, email, passwordHash };
-          st.ownerLoggedIn = false;
-        });
-        setOwnerSessionActive(true);
-        ownerSetupForm.reset();
-        ui.toast(`Owner account created! Signed in as @${username}`, 'success');
-        if (syncOwnerGate()) renderAll();
-      });
-
       ownerLoginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const id = document.getElementById('owner-login-user').value.trim();
+        const username = document.getElementById('owner-login-user').value.trim();
         const pass = document.getElementById('owner-login-pass').value;
-        const st = store.getState();
-        const oa = st.ownerAccount;
-        const lower = id.toLowerCase();
-        if (oa && (oa.username.toLowerCase() === lower || (oa.email && oa.email.toLowerCase() === lower))) {
-          const ok = await ui.verifyPassword(pass, oa.passwordHash);
-          if (!ok) { ui.toast('Incorrect owner password.', 'error'); return; }
-          setOwnerSessionActive(true);
-          ownerLoginForm.reset();
-          ui.toast(`Welcome back, ${oa.fullName || oa.username}!`, 'success');
-          if (syncOwnerGate()) renderAll();
+        if (!username || !pass) {
+          ui.toast('Enter owner username and password.', 'warning');
           return;
         }
-        // Fallback: allow Supabase Auth owner login with email
-        if (api.getClient() && id.includes('@')) {
-          const res = await api.signIn(id, pass);
-          if (res.ok && await api.checkIsOwner()) {
-            setOwnerSessionActive(true);
-            ui.toast('Signed in via Supabase Owner Auth!', 'success');
-            if (syncOwnerGate()) renderAll();
+        const origText = ownerLoginBtn.textContent;
+        ownerLoginBtn.disabled = true;
+        ownerLoginBtn.textContent = 'Verifying...';
+        try {
+          const res = await api.verifyOwnerLogin(username, pass);
+          if (!res || !res.ok || !res.owner) {
+            ui.toast((res && res.error) || 'Invalid owner username or password.', 'error');
             return;
           }
+          const displayName = res.owner.fullName || res.owner.username || 'Owner';
+          setOwnerSessionActive(true, displayName);
+          store.update((st) => { st.ownerAccount = null; st.ownerLoggedIn = false; });
+          ownerLoginForm.reset();
+          ui.toast(`Welcome back, ${displayName}!`, 'success');
+          if (syncOwnerGate()) renderAll();
+        } finally {
+          ownerLoginBtn.disabled = false;
+          ownerLoginBtn.textContent = origText;
         }
-        ui.toast('Invalid owner username or password.', 'error');
       });
 
       async function performOwnerSignOut() {

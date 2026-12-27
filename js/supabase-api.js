@@ -160,6 +160,17 @@
     return Boolean(data);
   }
 
+  async function verifyOwnerLogin(username, password) {
+    const sb = getClient();
+    if (!sb) return { ok: false, offline: true, error: 'Cannot reach authentication server. Please check your connection.' };
+    const { data, error } = await sb.rpc('verify_owner_login', {
+      p_username: username,
+      p_password: password,
+    });
+    if (error) return { ok: false, error: error.message };
+    return data || { ok: false, error: 'Invalid owner username or password.' };
+  }
+
   // Tenant-isolated Admin Storage helper
   async function uploadTenantFile(bucket, tenantId, file) {
     const sb = getClient();
@@ -227,6 +238,7 @@
     fetchPlatformSettings,
     approvePayment,
     checkIsOwner,
+    verifyOwnerLogin,
     uploadTenantFile,
     syncCatalogIntoLocalCache,
   };
