@@ -62,21 +62,30 @@
 
         <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">Upload Assets</h2>
         <div class="grid grid-cols-3 gap-gutter-xs">
-          <label class="cursor-pointer p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center gap-1 hover:border-accent">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
-            <span class="font-label text-label-sm">Bg Img</span>
-            <input id="upload-bg" type="file" accept="image/*" class="hidden">
-          </label>
-          <label class="cursor-pointer p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center gap-1 hover:border-accent">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
-            <span class="font-label text-label-sm">Logo</span>
-            <input id="upload-logo" type="file" accept="image/*" class="hidden">
-          </label>
-          <label class="cursor-pointer p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center gap-1 hover:border-accent">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
-            <span class="font-label text-label-sm">Sign</span>
-            <input id="upload-sign" type="file" accept="image/*" class="hidden">
-          </label>
+          <div class="flex flex-col gap-1">
+            <label class="cursor-pointer p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center gap-1 hover:border-accent">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+              <span class="font-label text-label-sm">Bg Img</span>
+              <input id="upload-bg" type="file" accept="image/*" class="hidden">
+            </label>
+            <button id="remove-bg-btn" type="button" class="text-[11px] font-label text-danger hover:underline">Remove</button>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="cursor-pointer p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center gap-1 hover:border-accent">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+              <span class="font-label text-label-sm">Logo</span>
+              <input id="upload-logo" type="file" accept="image/*" class="hidden">
+            </label>
+            <button id="remove-logo-btn" type="button" class="text-[11px] font-label text-danger hover:underline">Remove</button>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="cursor-pointer p-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center gap-1 hover:border-accent">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
+              <span class="font-label text-label-sm">Sign</span>
+              <input id="upload-sign" type="file" accept="image/*" class="hidden">
+            </label>
+            <button id="remove-sign-btn" type="button" class="text-[11px] font-label text-danger hover:underline">Remove</button>
+          </div>
         </div>
 
         <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
@@ -102,7 +111,7 @@
         <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
           <div class="flex items-center justify-between">
             <span class="font-label text-label-md">Dynamic Placeholders</span>
-            <button id="toggle-sample-btn" type="button" class="font-label text-label-sm text-accent hover:underline">Preview Real</button>
+            <button id="reset-tpl-btn" type="button" class="font-label text-label-sm text-danger hover:underline">Reset Template</button>
           </div>
           <div class="flex flex-wrap gap-gutter-xs">
             <button type="button" data-token="{{participant_name}}" class="token-chip px-2 py-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container font-mono text-label-sm hover:border hover:border-accent">{{participant_name}}</button>
@@ -208,7 +217,7 @@
       let tpl = JSON.parse(JSON.stringify(store.getState().certificateTemplate));
       let previewReal = false;
 
-      document.getElementById('canvas-qr').innerHTML = ui.generateQrSvg('QUIZARENA-PREVIEW', 56);
+      document.getElementById('canvas-qr').innerHTML = ui.generateQrSvg('CERT-ID', 56);
 
       function syncInputsFromTemplate() {
         document.getElementById('inp-org').value = tpl.orgHeader || '';
@@ -240,16 +249,16 @@
         document.getElementById('canvas-signer-title').textContent = tpl.signerTitle;
 
         const nameEl = document.getElementById('canvas-name');
-        nameEl.textContent = previewReal ? 'Participant Name' : '{{participant_name}}';
+        nameEl.textContent = '{{participant_name}}';
         nameEl.style.fontFamily = tpl.fontFamily;
         nameEl.style.fontSize = `${tpl.nameFontSize}px`;
         nameEl.style.fontWeight = tpl.bold ? '700' : '400';
         nameEl.style.fontStyle = tpl.italic ? 'italic' : 'normal';
         nameEl.style.textDecoration = tpl.underline ? 'underline' : 'none';
 
-        document.getElementById('canvas-score-tok').textContent = previewReal ? '92%' : '{{score_percent}}';
-        document.getElementById('canvas-comp-tok').textContent = previewReal ? 'Sample Competition' : '{{competition_name}}';
-        document.getElementById('canvas-cert-id').textContent = previewReal ? 'QA-2026-XXXX' : '{{certificate_id}}';
+        document.getElementById('canvas-score-tok').textContent = '{{score_percent}}';
+        document.getElementById('canvas-comp-tok').textContent = '{{competition_name}}';
+        document.getElementById('canvas-cert-id').textContent = '{{certificate_id}}';
 
         // Preset buttons active ring
         document.querySelectorAll('.theme-preset-btn').forEach((b) => {
@@ -282,6 +291,7 @@
               <span class="font-body text-body-sm ${r.color === 'gold' ? 'text-gold' : r.color === 'accent' ? 'text-accent' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}">${ui.escapeHtml(r.type)}: ${ui.escapeHtml(r.condition)}</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-rule="${ui.escapeHtml(r.id)}" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Edit</button>
               <button type="button" data-toggle-rule="${ui.escapeHtml(r.id)}" aria-label="Toggle rule" class="text-${r.enabled ? 'success' : 'light-outline-variant'}">
                 <span class="material-symbols-outlined text-headline-sm">${r.enabled ? 'toggle_on' : 'toggle_off'}</span>
               </button>
@@ -291,6 +301,32 @@
             </div>
           </div>
         `).join('');
+
+        box.querySelectorAll('[data-edit-rule]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-edit-rule');
+            const rule = tpl.rules.find((x) => x.id === id);
+            if (!rule) return;
+            ui.showModal('Edit Certificate Rule', `
+              <div class="flex flex-col gap-3">
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Rule Name</span><input id="er-name" type="text" value="${ui.escapeHtml(rule.name)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Type</span><select id="er-type" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"><option value="Score" ${rule.type==='Score'?'selected':''}>Score Threshold (%)</option><option value="Position" ${rule.type==='Position'?'selected':''}>Leaderboard Position</option><option value="Participation" ${rule.type==='Participation'?'selected':''}>Participation</option></select></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Threshold % or Rank #</span><input id="er-val" type="number" min="1" max="100" value="${rule.type==='Position'?(rule.position||1):(rule.minScore||0)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              </div>
+            `, [
+              { label: 'Cancel', variant: 'secondary' },
+              { label: 'Save Rule', variant: 'primary', onClick: (root) => {
+                rule.name = root.querySelector('#er-name').value.trim() || rule.name;
+                rule.type = root.querySelector('#er-type').value;
+                const val = Number(root.querySelector('#er-val').value) || 0;
+                rule.minScore = rule.type === 'Score' ? val : 0;
+                rule.position = rule.type === 'Position' ? val : undefined;
+                rule.condition = rule.type === 'Score' ? `${val}–100%` : rule.type === 'Position' ? `Rank #${val}` : 'All Participants';
+                renderRules(); ui.toast('Rule updated.', 'success');
+              }},
+            ]);
+          });
+        });
 
         box.querySelectorAll('[data-toggle-rule]').forEach((b) => {
           b.addEventListener('click', () => {
@@ -350,11 +386,20 @@
       document.getElementById('prop-underline').addEventListener('click', () => { tpl.underline = !tpl.underline; renderCanvas(); });
       document.getElementById('allow-multiple-chk').addEventListener('change', (e) => { tpl.allowMultiple = e.target.checked; });
 
-      document.getElementById('toggle-sample-btn').addEventListener('click', (e) => {
-        previewReal = !previewReal;
-        e.target.textContent = previewReal ? 'Show Tokens' : 'Preview Real';
-        renderCanvas();
+      document.getElementById('reset-tpl-btn').addEventListener('click', () => {
+        ui.showModal('Reset Certificate Template', `<p class="text-body-md">Clear all uploaded images, rules, and custom text back to blank defaults?</p>`, [
+          { label: 'Cancel', variant: 'secondary' },
+          { label: 'Reset', variant: 'danger', onClick: () => {
+            tpl = { theme: 'purple', heading: 'Certificate of Achievement', orgHeader: 'OFFICIAL CREDENTIAL', subtext: 'This credential is proudly awarded to', signerName: 'Authorized Signatory', signerTitle: 'Competition Chair', fontFamily: 'Space Grotesk', nameFontSize: 36, bold: true, italic: false, underline: false, accentColor: '#06B6D4', logoDataUrl: '', signatureDataUrl: '', bgDataUrl: '', allowMultiple: true, rules: [] };
+            store.update((s) => { s.certificateTemplate = JSON.parse(JSON.stringify(tpl)); });
+            syncInputsFromTemplate(); renderCanvas(); renderRules();
+            ui.toast('Certificate template reset.', 'info');
+          }},
+        ]);
       });
+      document.getElementById('remove-bg-btn').addEventListener('click', () => { tpl.bgDataUrl = ''; renderCanvas(); ui.toast('Background removed.', 'info'); });
+      document.getElementById('remove-logo-btn').addEventListener('click', () => { tpl.logoDataUrl = ''; renderCanvas(); ui.toast('Logo removed.', 'info'); });
+      document.getElementById('remove-sign-btn').addEventListener('click', () => { tpl.signatureDataUrl = ''; renderCanvas(); ui.toast('Signature removed.', 'info'); });
 
       document.querySelectorAll('.token-chip').forEach((chip) => {
         chip.addEventListener('click', () => {
@@ -442,9 +487,14 @@
 
       document.getElementById('preview-pdf-btn').addEventListener('click', () => window.print());
 
-      document.getElementById('save-template-btn').addEventListener('click', () => {
+      document.getElementById('save-template-btn').addEventListener('click', async () => {
         store.update((s) => { s.certificateTemplate = JSON.parse(JSON.stringify(tpl)); });
-        ui.toast('Certificate template & criteria saved! Synced to Participant Portal.', 'success');
+        const tok = (() => { try { return sessionStorage.getItem('qa_admin_session_token') || ''; } catch { return ''; } })();
+        if (tok && window.QuizArenaAPI) {
+          const res = await window.QuizArenaAPI.cloudAdminSaveCertTemplate(tok, tpl);
+          if (res && !res.ok && res.restricted) { ui.toast(res.error || 'Upgrade to Premium to save template.', 'warning'); return; }
+        }
+        ui.toast('Certificate template & criteria saved!', 'success');
       });
 
       syncInputsFromTemplate();

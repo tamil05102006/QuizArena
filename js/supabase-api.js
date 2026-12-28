@@ -102,9 +102,18 @@
     p_token: token, p_name: p.name, p_price: p.price, p_days: p.durationDays, p_features: p.features,
   });
   const ownerTogglePlan = (token, planId) => callRpc('owner_toggle_plan', { p_token: token, p_plan_id: planId });
+  const ownerUpdatePlan = (token, p) => callRpc('owner_update_plan', {
+    p_token: token, p_plan_id: p.id, p_name: p.name, p_price: p.price, p_days: p.durationDays,
+    p_features: p.features, p_cycle: p.cycle || 'custom', p_featured: Boolean(p.featured),
+  });
+  const ownerDeletePlan = (token, planId) => callRpc('owner_delete_plan', { p_token: token, p_plan_id: planId });
   const ownerCreateTrialAdmin = (token, a) => callRpc('owner_create_trial_admin', {
     p_token: token, p_username: a.username, p_password: a.password, p_phone: a.phone,
     p_name: a.name, p_institution: a.institution, p_days: a.days,
+  });
+  const ownerUpdateAdmin = (token, a) => callRpc('owner_update_admin', {
+    p_token: token, p_admin_id: a.id, p_name: a.name, p_username: a.username,
+    p_institution: a.institution, p_phone: a.phone, p_plan: a.plan, p_status: a.status, p_expiry_date: a.expiryDate,
   });
   const ownerManageAdmin = (token, adminId, action, days) => callRpc('owner_manage_admin', {
     p_token: token, p_admin_id: adminId, p_action: action, p_days: days || 30,
@@ -112,6 +121,13 @@
   const ownerDecidePayment = (token, paymentId, approve) => callRpc('owner_decide_payment', {
     p_token: token, p_payment_id: paymentId, p_approve: Boolean(approve),
   });
+  const ownerUpdatePayment = (token, p) => callRpc('owner_update_payment', {
+    p_token: token, p_payment_id: p.id, p_status: p.status, p_amount: p.amount, p_txn_id: p.txnId,
+  });
+  const ownerDeletePayment = (token, paymentId) => callRpc('owner_delete_payment', { p_token: token, p_payment_id: paymentId });
+  const ownerDeleteLog = (token, logId) => callRpc('owner_delete_log', { p_token: token, p_log_id: Number(logId) });
+  const ownerClearLogs = (token) => callRpc('owner_clear_logs', { p_token: token });
+  const ownerClearUpi = (token) => callRpc('owner_clear_upi', { p_token: token });
 
   // ------------------------------------------------------------------
   // Admin Server-Side RPCs (bcrypt + token + trial lock + tenant isolation)
@@ -133,6 +149,21 @@
   });
   const cloudAdminSaveCertTemplate = (token, template) => callRpc('cloud_admin_save_cert_template', {
     p_token: token, p_template: template,
+  });
+  const cloudAdminUpdateParticipant = (token, p) => callRpc('cloud_admin_update_participant', {
+    p_token: token, p_participant_id: p.id, p_name: p.name, p_institution: p.institution, p_email: p.email, p_phone: p.phone,
+  });
+  const cloudAdminDeleteParticipant = (token, participantId) => callRpc('cloud_admin_delete_participant', {
+    p_token: token, p_participant_id: participantId,
+  });
+  const cloudAdminDeleteFeedback = (token, feedbackId) => callRpc('cloud_admin_delete_feedback', {
+    p_token: token, p_feedback_id: feedbackId,
+  });
+  const cloudAdminUpdatePayment = (token, p) => callRpc('cloud_admin_update_payment', {
+    p_token: token, p_payment_id: p.id, p_txn_id: p.txnId, p_plan_name: p.planName,
+  });
+  const cloudAdminDeletePayment = (token, paymentId) => callRpc('cloud_admin_delete_payment', {
+    p_token: token, p_payment_id: paymentId,
   });
 
   // ------------------------------------------------------------------
@@ -277,9 +308,17 @@
     ownerUpdateUpiSettings,
     ownerCreatePlan,
     ownerTogglePlan,
+    ownerUpdatePlan,
+    ownerDeletePlan,
     ownerCreateTrialAdmin,
+    ownerUpdateAdmin,
     ownerManageAdmin,
     ownerDecidePayment,
+    ownerUpdatePayment,
+    ownerDeletePayment,
+    ownerDeleteLog,
+    ownerClearLogs,
+    ownerClearUpi,
     cloudAdminRegister,
     cloudAdminLogin,
     cloudAdminLogout,
@@ -289,6 +328,11 @@
     cloudAdminSubmitPayment,
     cloudAdminUpdateProfile,
     cloudAdminSaveCertTemplate,
+    cloudAdminUpdateParticipant,
+    cloudAdminDeleteParticipant,
+    cloudAdminDeleteFeedback,
+    cloudAdminUpdatePayment,
+    cloudAdminDeletePayment,
     publicGetPortalSnapshot,
     publicLookupQuizByPin,
     publicSubmitCloudAttempt,

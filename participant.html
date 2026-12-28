@@ -94,8 +94,11 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
           <div class="lg:col-span-8 p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
             <div class="flex items-center justify-between gap-2">
-              <span id="q-progress" class="font-label text-label-md text-accent tabular-nums">Question 1 of 8</span>
-              <button id="mark-review-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-warning/15 text-light-on-surface dark:text-warning font-label text-label-sm hover:opacity-90">Mark for Review</button>
+              <span id="q-progress" class="font-label text-label-md text-accent tabular-nums">Question 0 of 0</span>
+              <div class="flex items-center gap-2">
+                <button id="clear-ans-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm hover:opacity-90">Clear Answer</button>
+                <button id="mark-review-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-warning/15 text-light-on-surface dark:text-warning font-label text-label-sm hover:opacity-90">Mark for Review</button>
+              </div>
             </div>
             <div class="w-full h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
               <div id="q-progress-bar" class="h-full bg-accent transition-all duration-200" style="width: 12.5%"></div>
@@ -128,9 +131,9 @@
       <section id="stage-results" class="participant-stage flex flex-col gap-gutter-lg" hidden>
         <div class="p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-lg">
           <div class="flex flex-col gap-gutter-xs">
-            <span id="res-status-badge" class="self-start px-gutter-sm py-gutter-xs rounded-full bg-success/15 text-light-on-surface dark:text-success font-label text-label-sm">Passed · Ranked #1</span>
-            <h2 id="res-score-headline" class="font-headline text-headline-lg tabular-nums">100% (8 / 8)</h2>
-            <p id="res-breakdown" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Correct: 8 · Wrong: 0 · Not Answered: 0 · Time: 0m 42s</p>
+            <span id="res-status-badge" class="self-start px-gutter-sm py-gutter-xs rounded-full bg-success/15 text-light-on-surface dark:text-success font-label text-label-sm">—</span>
+            <h2 id="res-score-headline" class="font-headline text-headline-lg tabular-nums">—</h2>
+            <p id="res-breakdown" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">—</p>
           </div>
           <div class="flex flex-wrap gap-gutter-sm">
             <a id="res-lb-link" href="./leaderboard.html" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">View Leaderboard</a>
@@ -407,6 +410,15 @@
         goStage('quiz');
         startTimer();
         ui.toast(`Started "${activeQuiz.title}" — good luck, ${participant.name}!`, 'info');
+      });
+
+      document.getElementById('clear-ans-btn').addEventListener('click', () => {
+        if (!activeQuiz || !activeQuiz.questions.length) return;
+        const q = activeQuiz.questions[currentIndex];
+        delete answers[q.id];
+        flagged.delete(q.id);
+        renderQuestion();
+        ui.toast('Answer cleared.', 'info');
       });
 
       document.getElementById('mark-review-btn').addEventListener('click', () => {

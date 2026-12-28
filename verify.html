@@ -118,23 +118,24 @@
       async function renderCertificate(rawId) {
         const id = String(rawId || '').trim().toUpperCase();
         let cert = null;
-        let sourceLabel = 'Demo Registry';
+        let sourceLabel = 'Local Registry';
 
-        // Check live Supabase database RPC first (no PII leak)
+        // Check live Supabase cloud registry first (works across ALL networks)
         const live = await api.verifyCertificate(id);
         if (live && live.found) {
+          const c = live.certificate || live;
           cert = {
-            id: live.certificate_code,
-            recipient: live.recipient_name,
-            institution: live.institution,
-            competition: live.competition_title,
-            issuer: live.issuer_name,
-            tier: live.award_label,
-            scorePct: live.score_pct,
-            scoreDetail: live.score_detail,
-            date: ui.formatDate(live.issued_at),
+            id: c.id || c.certificate_code || id,
+            recipient: c.recipient || c.recipient_name || '',
+            institution: c.institution || '',
+            competition: c.competition || c.competition_title || '',
+            issuer: c.issuer || c.issuer_name || 'QuizArena',
+            tier: c.tier || c.award_label || '',
+            scorePct: c.scorePct !== undefined ? c.scorePct : c.score_pct,
+            scoreDetail: c.scoreDetail || c.score_detail || '',
+            date: c.date || ui.formatDate(c.issued_at || new Date()),
           };
-          sourceLabel = 'Verified via Supabase';
+          sourceLabel = 'Verified via Cloud';
         } else {
           cert = store.getState().certificates[id] || null;
         }
@@ -161,8 +162,8 @@
         document.getElementById('cert-id-input').value = cert.id;
       }
 
-      // Render sample ID quick chips
-      const sampleContainer = document.getElementById('sample-ids');
+      // Render recently verified local certificates (no sample IDs)
+      const recentCertBox = document.getElementById('sample-ids');
       Object.keys(store.getState().certificates).slice(0, 5).forEach((id) => {
         const chip = document.createElement('button');
         chip.type = 'button';
@@ -172,7 +173,7 @@
           renderCertificate(id);
           ui.toast(`Verified ${id}`, 'success');
         });
-        sampleContainer.appendChild(chip);
+        recentCertBox.appendChild(chip);
       });
 
       const urlId = new URLSearchParams(window.location.search).get('id');

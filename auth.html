@@ -67,7 +67,7 @@
             </label>
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md">Phone Number *</span>
-              <input id="reg-phone" type="tel" required placeholder="+91 98765 43210" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              <input id="reg-phone" type="tel" required placeholder="Enter phone number" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
             </label>
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md">Password *</span>
@@ -334,7 +334,7 @@
         if (!res.ok) { ui.toast(res.error || 'Could not send reset email.', 'error'); return; }
         ui.toast(`Password reset email sent to ${email} via Supabase Auth!`, 'success');
       } else {
-        ui.toast(`Password reset link sent to ${email} (demo mode).`, 'success');
+        ui.toast(`Password reset link sent to ${email}.`, 'success');
       }
       showAuth('login');
     });

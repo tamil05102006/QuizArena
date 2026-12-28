@@ -240,7 +240,7 @@
               </label>
               <label class="flex flex-col gap-1">
                 <span class="font-label text-label-sm">Phone Number</span>
-                <input id="gt-phone" type="tel" placeholder="+91 98765 43210" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <input id="gt-phone" type="tel" placeholder="Enter phone number" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
               </label>
               <label class="flex flex-col gap-1">
                 <span class="font-label text-label-sm">Full Name (Optional)</span>
@@ -285,6 +285,7 @@
               <input id="upi-phone" type="tel" class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-md">
             </label>
             <button type="submit" class="w-full py-gutter-xs rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Save UPI Details</button>
+            <button id="clear-upi-btn" type="button" class="w-full py-gutter-xs rounded-md bg-danger/15 border border-danger/40 text-danger font-label text-label-sm hover:bg-danger hover:text-white transition-colors">Remove UPI QR &amp; Details</button>
           </form>
 
           <div class="lg:col-span-8 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
@@ -355,7 +356,10 @@
               <h2 class="font-headline text-headline-sm">Admin &amp; Owner Activity Logs</h2>
               <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Audit trail of registrations, billing approvals, quiz updates, and account changes.</p>
             </div>
-            <button id="export-logs-btn" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Export Logs</button>
+            <div class="flex items-center gap-2">
+              <button id="export-logs-btn" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Export Logs</button>
+              <button id="clear-logs-btn" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-danger text-white font-label text-label-md hover:opacity-90">Clear All Logs</button>
+            </div>
           </div>
           <div id="activity-logs-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
         </section>
@@ -553,6 +557,7 @@
               <td class="px-gutter-md py-gutter-sm">
                 <div class="flex items-center gap-gutter-xs">
                   <button type="button" data-adm-view="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">View</button>
+                  <button type="button" data-adm-edit="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary/20 text-light-on-surface dark:text-light-secondary-container font-label text-label-sm">Edit</button>
                   <button type="button" data-adm-trial="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-accent/20 text-accent font-label text-label-sm">${a.status === 'Trial' ? 'Stop Trial' : 'Add Trial'}</button>
                   <button type="button" data-adm-extend="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary font-label text-label-sm text-light-on-primary dark:text-dark-on-primary">+30d</button>
                   <button type="button" data-adm-expire="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-warning/20 text-light-on-surface dark:text-warning font-label text-label-sm">Expire</button>
@@ -636,12 +641,50 @@
           ]);
         }
 
+        document.querySelectorAll('[data-adm-edit]').forEach((b) => b.addEventListener('click', () => {
+          const adm = store.getState().admins.find((x) => x.id === b.getAttribute('data-adm-edit'));
+          if (!adm) return;
+          ui.showModal('Edit Admin Account', `
+            <div class="flex flex-col gap-3">
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Full Name</span><input id="ea-name" type="text" value="${ui.escapeHtml(adm.name)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Username</span><input id="ea-user" type="text" value="${ui.escapeHtml(adm.username)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Institution</span><input id="ea-inst" type="text" value="${ui.escapeHtml(adm.institution || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Phone</span><input id="ea-phone" type="tel" value="${ui.escapeHtml(adm.phone || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Plan Name</span><input id="ea-plan" type="text" value="${ui.escapeHtml(adm.plan || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Status</span><select id="ea-status" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"><option ${adm.status==='Trial'?'selected':''}>Trial</option><option ${adm.status==='Active'?'selected':''}>Active</option><option ${adm.status==='Expired'?'selected':''}>Expired</option><option ${adm.status==='Suspended'?'selected':''}>Suspended</option></select></label>
+              </div>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Expiry Date</span><input id="ea-exp" type="date" value="${ui.escapeHtml(adm.expiryDate || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+            </div>
+          `, [
+            { label: 'Cancel', variant: 'secondary' },
+            {
+              label: 'Save Changes',
+              variant: 'primary',
+              onClick: async (root) => {
+                const res = await api.ownerUpdateAdmin(getOwnerToken(), {
+                  id: adm.id,
+                  name: root.querySelector('#ea-name').value.trim(),
+                  username: root.querySelector('#ea-user').value.trim(),
+                  institution: root.querySelector('#ea-inst').value.trim(),
+                  phone: root.querySelector('#ea-phone').value.trim(),
+                  plan: root.querySelector('#ea-plan').value.trim(),
+                  status: root.querySelector('#ea-status').value,
+                  expiryDate: root.querySelector('#ea-exp').value,
+                });
+                if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Update failed.', 'error'); return; }
+                await refreshOwnerDashboard();
+                ui.toast(`Updated admin @${root.querySelector('#ea-user').value.trim()}!`, 'success');
+              },
+            },
+          ]);
+        }));
         document.querySelectorAll('[data-adm-delete]').forEach((b) => b.addEventListener('click', () => {
           confirmDeleteAdmin(b.getAttribute('data-adm-delete'));
         }));
 
-        // Plans grid
-        document.getElementById('plans-grid').innerHTML = s.plans.map((p) => `
+        // Plans grid (Create / Edit / Pause / Delete)
+        document.getElementById('plans-grid').innerHTML = s.plans.length ? s.plans.map((p) => `
           <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border ${p.featured ? 'border-2 border-light-primary dark:border-dark-primary' : 'border-light-outline-variant dark:border-dark-outline-variant'} flex flex-col justify-between gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <span class="self-start px-gutter-sm py-gutter-xs rounded-full ${p.active ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'} font-label text-label-sm">${p.active ? 'Active' : 'Paused'} · ${ui.escapeHtml(p.cycle)}</span>
@@ -649,9 +692,13 @@
               <p class="font-headline text-headline-md ${p.featured ? 'text-accent' : 'text-light-primary dark:text-dark-primary'} tabular-nums">₹${Number(p.price).toLocaleString('en-IN')} / ${p.durationDays} days</p>
               <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(p.features)}</p>
             </div>
-            <button type="button" data-plan-toggle="${ui.escapeHtml(p.id)}" class="w-full py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:border-accent">${p.active ? 'Pause Plan' : 'Activate Plan'}</button>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-plan-edit="${ui.escapeHtml(p.id)}" class="py-gutter-xs rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:border-accent">Edit</button>
+              <button type="button" data-plan-toggle="${ui.escapeHtml(p.id)}" class="py-gutter-xs rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:border-accent">${p.active ? 'Pause' : 'Activate'}</button>
+              <button type="button" data-plan-del="${ui.escapeHtml(p.id)}" class="py-gutter-xs rounded-md bg-danger text-white font-label text-label-sm hover:opacity-90">Delete</button>
+            </div>
           </article>
-        `).join('');
+        `).join('') : `<div class="md:col-span-3 p-gutter-xl rounded-lg border border-dashed border-light-outline-variant text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No subscription plans yet. Click <strong>+ Create Plan</strong> to add your first plan.</div>`;
 
         document.querySelectorAll('[data-plan-toggle]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-plan-toggle');
@@ -659,6 +706,56 @@
           if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to toggle plan.', 'error'); return; }
           await refreshOwnerDashboard();
           ui.toast('Plan availability updated across all networks.', 'info');
+        }));
+        document.querySelectorAll('[data-plan-edit]').forEach((b) => b.addEventListener('click', () => {
+          const p = store.getState().plans.find((x) => x.id === b.getAttribute('data-plan-edit'));
+          if (!p) return;
+          ui.showModal('Edit Subscription Plan', `
+            <div class="flex flex-col gap-3">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Plan Name</span><input id="ep-name" type="text" value="${ui.escapeHtml(p.name)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Price (₹ INR)</span><input id="ep-price" type="number" value="${p.price}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Duration (Days)</span><input id="ep-days" type="number" value="${p.durationDays}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
+              </div>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Billing Cycle</span><select id="ep-cycle" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"><option value="weekly" ${p.cycle==='weekly'?'selected':''}>weekly</option><option value="monthly" ${p.cycle==='monthly'?'selected':''}>monthly</option><option value="quarterly" ${p.cycle==='quarterly'?'selected':''}>quarterly</option><option value="yearly" ${p.cycle==='yearly'?'selected':''}>yearly</option><option value="custom" ${p.cycle==='custom'?'selected':''}>custom</option></select></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Features (separate with ·)</span><input id="ep-feat" type="text" value="${ui.escapeHtml(p.features || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              <label class="inline-flex items-center gap-2"><input id="ep-feat-flag" type="checkbox" ${p.featured?'checked':''} class="rounded-sm"><span class="font-label text-label-sm">Highlight as Featured Plan</span></label>
+            </div>
+          `, [
+            { label: 'Cancel', variant: 'secondary' },
+            {
+              label: 'Save Plan',
+              variant: 'primary',
+              onClick: async (root) => {
+                const res = await api.ownerUpdatePlan(getOwnerToken(), {
+                  id: p.id,
+                  name: root.querySelector('#ep-name').value.trim(),
+                  price: Number(root.querySelector('#ep-price').value) || 0,
+                  durationDays: Number(root.querySelector('#ep-days').value) || 30,
+                  cycle: root.querySelector('#ep-cycle').value,
+                  features: root.querySelector('#ep-feat').value.trim(),
+                  featured: root.querySelector('#ep-feat-flag').checked,
+                });
+                if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to update plan.', 'error'); return; }
+                await refreshOwnerDashboard();
+                ui.toast('Plan updated across all networks!', 'success');
+              },
+            },
+          ]);
+        }));
+        document.querySelectorAll('[data-plan-del]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-plan-del');
+          const p = store.getState().plans.find((x) => x.id === id);
+          if (!p) return;
+          ui.showModal('Delete Subscription Plan', `<p class="text-body-md">Delete <strong>${ui.escapeHtml(p.name)}</strong> permanently?</p>`, [
+            { label: 'Cancel', variant: 'secondary' },
+            { label: 'Delete Plan', variant: 'danger', onClick: async () => {
+              const res = await api.ownerDeletePlan(getOwnerToken(), id);
+              if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to delete plan.', 'error'); return; }
+              await refreshOwnerDashboard();
+              ui.toast(`Deleted plan "${p.name}".`, 'info');
+            }},
+          ]);
         }));
 
         // Free Trial form
@@ -713,7 +810,7 @@
         document.getElementById('upi-phone').value = s.upiSettings.phone;
         if (s.upiSettings.qrImage) document.getElementById('owner-upi-qr-img').src = s.upiSettings.qrImage;
 
-        // Activity Logs
+        // Activity Logs (with per-row delete)
         const logs = s.activityLogs || [];
         document.getElementById('activity-logs-list').innerHTML = logs.map((l) => `
           <div class="py-gutter-sm flex flex-wrap items-center justify-between gap-2">
@@ -721,23 +818,36 @@
               <span class="font-body text-body-md">${ui.escapeHtml(l.action)}</span>
               <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(l.actor)} · ${ui.escapeHtml(l.role)}</span>
             </div>
-            <span class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${ui.escapeHtml(l.time)}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${ui.escapeHtml(l.time)}</span>
+              <button type="button" data-log-del="${ui.escapeHtml(l.id)}" class="px-2 py-1 rounded-sm text-danger hover:bg-danger/15 font-label text-label-sm" aria-label="Delete log">Delete</button>
+            </div>
           </div>
         `).join('') || `<p class="py-4 text-body-sm text-light-on-surface-variant">No activity logged yet.</p>`;
 
-        // Payments list
+        document.querySelectorAll('[data-log-del]').forEach((b) => b.addEventListener('click', async () => {
+          const id = b.getAttribute('data-log-del');
+          const res = await api.ownerDeleteLog(getOwnerToken(), id);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to delete log.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast('Activity log removed.', 'info');
+        }));
+
+        // Payments list (Approve / Reject / Edit / Delete)
         document.getElementById('payments-list').innerHTML = s.payments.length ? s.payments.map((pay) => `
           <div class="py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
             <div class="flex flex-col">
               <span class="font-label text-label-lg">${ui.escapeHtml(pay.adminName)} · ${ui.escapeHtml(pay.planName)} (₹${Number(pay.amount).toLocaleString('en-IN')})</span>
               <span class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant">TXN: ${ui.escapeHtml(pay.txnId)} · ${ui.escapeHtml(pay.proof)} · ${ui.escapeHtml(pay.date)}</span>
             </div>
-            ${pay.status === 'Pending' ? `
-              <div class="flex items-center gap-gutter-sm">
-                <button type="button" data-pay-approve="${ui.escapeHtml(pay.id)}" class="px-gutter-md py-gutter-xs rounded-md bg-success text-white font-label text-label-md hover:opacity-90">Approve</button>
-                <button type="button" data-pay-reject="${ui.escapeHtml(pay.id)}" class="px-gutter-md py-gutter-xs rounded-md bg-danger text-white font-label text-label-md hover:opacity-90">Reject</button>
-              </div>
-            ` : `<span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${pay.status === 'Approved' ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}">${ui.escapeHtml(pay.status)}</span>`}
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              ${pay.status === 'Pending' ? `
+                <button type="button" data-pay-approve="${ui.escapeHtml(pay.id)}" class="px-gutter-sm py-gutter-xs rounded-md bg-success text-white font-label text-label-sm hover:opacity-90">Approve</button>
+                <button type="button" data-pay-reject="${ui.escapeHtml(pay.id)}" class="px-gutter-sm py-gutter-xs rounded-md bg-warning text-[#1D1A22] font-label text-label-sm hover:opacity-90">Reject</button>
+              ` : `<span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${pay.status === 'Approved' ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}">${ui.escapeHtml(pay.status)}</span>`}
+              <button type="button" data-pay-edit="${ui.escapeHtml(pay.id)}" class="px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Edit</button>
+              <button type="button" data-pay-del="${ui.escapeHtml(pay.id)}" class="px-gutter-sm py-gutter-xs rounded-md bg-danger text-white font-label text-label-sm hover:opacity-90">Delete</button>
+            </div>
           </div>
         `).join('') : `<p class="py-6 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No payment requests submitted yet.</p>`;
 
@@ -755,6 +865,43 @@
           await refreshOwnerDashboard();
           ui.toast('Payment proof rejected.', 'warning');
         }));
+        document.querySelectorAll('[data-pay-edit]').forEach((b) => b.addEventListener('click', () => {
+          const pay = store.getState().payments.find((x) => x.id === b.getAttribute('data-pay-edit'));
+          if (!pay) return;
+          ui.showModal('Edit Payment Record', `
+            <div class="flex flex-col gap-3">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Transaction ID</span><input id="epy-txn" type="text" value="${ui.escapeHtml(pay.txnId)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono"></label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Amount (₹ INR)</span><input id="epy-amt" type="number" value="${pay.amount}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Status</span><select id="epy-st" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"><option ${pay.status==='Pending'?'selected':''}>Pending</option><option ${pay.status==='Approved'?'selected':''}>Approved</option><option ${pay.status==='Rejected'?'selected':''}>Rejected</option></select></label>
+              </div>
+            </div>
+          `, [
+            { label: 'Cancel', variant: 'secondary' },
+            { label: 'Save Payment', variant: 'primary', onClick: async (root) => {
+              const res = await api.ownerUpdatePayment(getOwnerToken(), {
+                id: pay.id, txnId: root.querySelector('#epy-txn').value.trim(),
+                amount: Number(root.querySelector('#epy-amt').value) || 0,
+                status: root.querySelector('#epy-st').value,
+              });
+              if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Update failed.', 'error'); return; }
+              await refreshOwnerDashboard();
+              ui.toast('Payment record updated.', 'success');
+            }},
+          ]);
+        }));
+        document.querySelectorAll('[data-pay-del]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-pay-del');
+          ui.showModal('Delete Payment Record', `<p class="text-body-md">Permanently delete this payment record?</p>`, [
+            { label: 'Cancel', variant: 'secondary' },
+            { label: 'Delete', variant: 'danger', onClick: async () => {
+              const res = await api.ownerDeletePayment(getOwnerToken(), id);
+              if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Delete failed.', 'error'); return; }
+              await refreshOwnerDashboard();
+              ui.toast('Payment record deleted.', 'info');
+            }},
+          ]);
+        }));
 
         // Revenue breakdown (real approved payment totals only)
         const byPlan = {};
@@ -767,16 +914,16 @@
           : `<div class="md:col-span-3 p-gutter-md rounded-md border border-dashed border-light-outline-variant text-body-sm text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No approved payments yet. Revenue totals will appear here after approving UPI requests.</div>`;
       }
 
-      // Create Plan Modal
+      // Create Plan Modal (clean blank inputs — zero sample defaults)
       document.getElementById('create-plan-btn').addEventListener('click', () => {
         ui.showModal('Create Subscription Plan', `
           <div class="flex flex-col gap-3">
-            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Plan Name</span><input id="np-name" type="text" placeholder="e.g. Quarterly Campus" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Plan Name *</span><input id="np-name" type="text" placeholder="Enter plan name" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
             <div class="grid grid-cols-2 gap-3">
-              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Price (₹ INR)</span><input id="np-price" type="number" value="499" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Duration (Days)</span><input id="np-days" type="number" value="90" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Price (₹ INR) *</span><input id="np-price" type="number" min="0" placeholder="0" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Duration (Days) *</span><input id="np-days" type="number" min="1" placeholder="30" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant tabular-nums"></label>
             </div>
-            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Feature Summary</span><input id="np-feat" type="text" value="25 Quizzes · 2,000 Participants · Certificate Designer" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Feature Summary</span><input id="np-feat" type="text" placeholder="Enter features separated by ·" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
           </div>
         `, [
           { label: 'Cancel', variant: 'secondary' },
@@ -784,8 +931,9 @@
             label: 'Create Plan',
             variant: 'primary',
             onClick: async (root) => {
-              const name = root.querySelector('#np-name').value.trim() || 'Custom Plan';
-              const price = Number(root.querySelector('#np-price').value) || 499;
+              const name = root.querySelector('#np-name').value.trim();
+              if (!name) { ui.toast('Plan name is required.', 'warning'); return false; }
+              const price = Number(root.querySelector('#np-price').value) || 0;
               const days = Number(root.querySelector('#np-days').value) || 30;
               const features = root.querySelector('#np-feat').value.trim();
               const res = await api.ownerCreatePlan(getOwnerToken(), { name, price, durationDays: days, features });
@@ -794,6 +942,31 @@
               ui.toast(`Plan "${name}" created & synced to all portals!`, 'success');
             },
           },
+        ]);
+      });
+
+      document.getElementById('clear-upi-btn').addEventListener('click', () => {
+        ui.showModal('Remove UPI Details & QR', `<p class="text-body-md">Clear the saved UPI ID, payment phone, and uploaded QR code from all portals?</p>`, [
+          { label: 'Cancel', variant: 'secondary' },
+          { label: 'Remove UPI', variant: 'danger', onClick: async () => {
+            const res = await api.ownerClearUpi(getOwnerToken());
+            if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to clear UPI.', 'error'); return; }
+            document.getElementById('owner-upi-qr-img').src = './assets/upi_qr_code.jpg';
+            await refreshOwnerDashboard();
+            ui.toast('UPI details & QR removed.', 'info');
+          }},
+        ]);
+      });
+
+      document.getElementById('clear-logs-btn').addEventListener('click', () => {
+        ui.showModal('Clear All Activity Logs', `<p class="text-body-md">Permanently delete all activity logs across all networks?</p>`, [
+          { label: 'Cancel', variant: 'secondary' },
+          { label: 'Clear All', variant: 'danger', onClick: async () => {
+            const res = await api.ownerClearLogs(getOwnerToken());
+            if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to clear logs.', 'error'); return; }
+            await refreshOwnerDashboard();
+            ui.toast('All activity logs cleared.', 'info');
+          }},
         ]);
       });
 

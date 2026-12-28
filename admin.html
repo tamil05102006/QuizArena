@@ -59,7 +59,7 @@
         </label>
         <label class="flex flex-col gap-1">
           <span class="font-label text-label-sm">Phone Number *</span>
-          <input id="gate-reg-phone" type="tel" required placeholder="+91 98765 43210" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <input id="gate-reg-phone" type="tel" required placeholder="Enter phone number" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
         </label>
         <label class="flex flex-col gap-1">
           <span class="font-label text-label-sm">Password *</span>
@@ -291,19 +291,7 @@
                 <h2 class="font-title text-title-lg">Smart Bulk Paste</h2>
                 <button id="export-q-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Export CSV</button>
               </div>
-              <textarea id="bulk-paste-input" rows="8" class="w-full p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-md">1. Which data structure uses LIFO ordering?
-A) Queue
-B) Stack
-C) Linked List
-D) Heap
-Answer: B
-
-2. What does HTTP status code 404 indicate?
-A) Server Timeout
-B) Unauthorized
-C) Not Found
-D) Redirect
-Answer: C</textarea>
+              <textarea id="bulk-paste-input" rows="8" placeholder="Paste questions formatted as:&#10;1. Your question text&#10;A) Option A&#10;B) Option B&#10;C) Option C&#10;D) Option D&#10;Answer: A" class="w-full p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-md"></textarea>
               <div class="flex justify-end gap-gutter-sm">
                 <button id="parse-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Parse &amp; Preview</button>
               </div>
@@ -356,7 +344,10 @@ Answer: C</textarea>
           </form>
 
           <div class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
-            <h2 id="bank-title" class="font-title text-title-lg">Active Quiz Question Bank</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="bank-title" class="font-title text-title-lg">Active Quiz Question Bank</h2>
+              <button id="clear-all-q-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-danger/15 border border-danger/40 text-danger font-label text-label-sm hover:bg-danger hover:text-white transition-colors">Clear All Questions</button>
+            </div>
             <div id="question-bank-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
           </div>
         </section>
@@ -380,6 +371,7 @@ Answer: C</textarea>
                   <th class="px-gutter-md py-gutter-sm font-label text-label-md">Time</th>
                   <th class="px-gutter-md py-gutter-sm font-label text-label-md">Status</th>
                   <th class="px-gutter-md py-gutter-sm font-label text-label-md">Certificate</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-md">Actions</th>
                 </tr>
               </thead>
               <tbody id="participants-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></tbody>
@@ -475,8 +467,8 @@ Answer: C</textarea>
         <!-- TAB: SUBSCRIPTION -->
         <section id="tab-subscription" class="admin-tab grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg" hidden>
           <div class="lg:col-span-5 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
-            <h2 id="sub-current-plan" class="font-title text-title-lg">Current Plan: Institution Pro</h2>
-            <p id="sub-current-expiry" class="font-body text-body-md text-success tabular-nums">312 Days Remaining</p>
+            <h2 id="sub-current-plan" class="font-title text-title-lg">Current Plan: —</h2>
+            <p id="sub-current-expiry" class="font-body text-body-md text-light-on-surface-variant tabular-nums">—</p>
             <img id="sub-upi-qr-img" src="./assets/upi_qr_code.jpg" alt="UPI Payment QR" class="w-40 h-40 rounded-md border border-light-outline-variant dark:border-dark-outline-variant object-cover">
             <span id="sub-upi-id" class="font-mono text-mono-md">UPI: Configure in Owner Portal</span>
             <div id="sub-payment-history" class="flex flex-col gap-1 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant text-body-sm"></div>
@@ -490,7 +482,7 @@ Answer: C</textarea>
             </label>
             <label class="flex flex-col gap-1">
               <span class="font-label text-label-sm">UPI Transaction ID</span>
-              <input id="proof-txn" type="text" required placeholder="e.g. UPI-9988123401" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono">
+              <input id="proof-txn" type="text" required placeholder="Enter transaction ID" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono">
             </label>
             <button type="submit" class="self-start px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Submit Payment Request</button>
           </form>
@@ -786,8 +778,39 @@ Answer: C</textarea>
         if (histEl) {
           histEl.innerHTML = (s.payments || []).length
             ? `<span class="font-label text-label-sm text-light-on-surface-variant">Recent Requests:</span>` +
-              s.payments.slice(0, 4).map((p) => `<div class="flex justify-between gap-2"><span class="truncate font-mono text-label-sm">${ui.escapeHtml(p.planName)} (₹${Number(p.amount).toLocaleString('en-IN')})</span><span class="font-label text-label-sm ${p.status === 'Approved' ? 'text-success' : p.status === 'Rejected' ? 'text-danger' : 'text-warning'}">${ui.escapeHtml(p.status)}</span></div>`).join('')
+              s.payments.slice(0, 6).map((p) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 py-1 border-b border-light-outline-variant/40">
+                  <span class="truncate font-mono text-label-sm">${ui.escapeHtml(p.planName)} (₹${Number(p.amount).toLocaleString('en-IN')}) · ${ui.escapeHtml(p.txnId)}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-label text-label-sm ${p.status === 'Approved' ? 'text-success' : p.status === 'Rejected' ? 'text-danger' : 'text-warning'}">${ui.escapeHtml(p.status)}</span>
+                    ${p.status === 'Pending' ? `<button type="button" data-edit-mypay="${ui.escapeHtml(p.id)}" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high font-label text-label-sm">Edit</button><button type="button" data-del-mypay="${ui.escapeHtml(p.id)}" class="px-1.5 py-0.5 rounded-sm bg-danger text-white font-label text-label-sm">Remove</button>` : ''}
+                  </div>
+                </div>
+              `).join('')
             : '';
+          histEl.querySelectorAll('[data-edit-mypay]').forEach((b) => b.addEventListener('click', () => {
+            const p = (store.getState().payments || []).find((x) => x.id === b.getAttribute('data-edit-mypay'));
+            if (!p) return;
+            ui.showModal('Edit Payment Request', `
+              <div class="flex flex-col gap-3">
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Transaction ID</span><input id="emp-txn" type="text" value="${ui.escapeHtml(p.txnId)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Plan</span><select id="emp-plan" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">${(store.getState().plans || []).map((pl) => `<option value="${ui.escapeHtml(pl.name)}" ${pl.name===p.planName?'selected':''}>${ui.escapeHtml(pl.name)}</option>`).join('')}</select></label>
+              </div>
+            `, [
+              { label: 'Cancel', variant: 'secondary' },
+              { label: 'Save', variant: 'primary', onClick: async (root) => {
+                const res = await api.cloudAdminUpdatePayment(getAdminToken(), { id: p.id, txnId: root.querySelector('#emp-txn').value.trim(), planName: root.querySelector('#emp-plan').value });
+                if (!res || !res.ok) { ui.toast((res && res.error) || 'Update failed.', 'error'); return; }
+                await refreshAdminCloud(); ui.toast('Payment request updated.', 'success');
+              }},
+            ]);
+          }));
+          histEl.querySelectorAll('[data-del-mypay]').forEach((b) => b.addEventListener('click', async () => {
+            const id = b.getAttribute('data-del-mypay');
+            const res = await api.cloudAdminDeletePayment(getAdminToken(), id);
+            if (!res || !res.ok) { ui.toast((res && res.error) || 'Could not remove request.', 'error'); return; }
+            await refreshAdminCloud(); ui.toast('Pending payment request removed.', 'info');
+          }));
         }
 
         // Visual lock indicator on restricted sidebar buttons
@@ -875,6 +898,7 @@ Answer: C</textarea>
             </div>
             <div class="flex flex-wrap gap-gutter-xs">
               ${item.status !== 'Published' ? `<button type="button" data-q-publish="${ui.escapeHtml(item.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-success text-white font-label text-label-sm">Publish</button>` : `<button type="button" data-q-pin="${ui.escapeHtml(item.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-accent/20 text-accent font-label text-label-sm">Show PIN</button>`}
+              <button type="button" data-q-edit="${ui.escapeHtml(item.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary/20 font-label text-label-sm">Edit</button>
               <button type="button" data-q-questions="${ui.escapeHtml(item.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Questions</button>
               <button type="button" data-q-select="${ui.escapeHtml(item.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Select</button>
               <button type="button" data-q-dup="${ui.escapeHtml(item.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Duplicate</button>
@@ -1005,19 +1029,109 @@ Answer: C</textarea>
           ui.toast('Quiz removed.', 'info');
         }));
 
-        // Question Bank
+        document.querySelectorAll('[data-q-edit]').forEach((b) => b.addEventListener('click', () => {
+          if (!guardPremium('edit a quiz')) return;
+          const qObj = store.getState().quizzes.find((x) => x.id === b.getAttribute('data-q-edit'));
+          if (!qObj) return;
+          ui.showModal('Edit Quiz Details', `
+            <div class="flex flex-col gap-3">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Quiz Title *</span><input id="eq-title" type="text" value="${ui.escapeHtml(qObj.title)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Duration (mins)</span><input id="eq-dur" type="number" min="1" value="${qObj.durationMinutes || 30}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Pass Mark (%)</span><input id="eq-pass" type="number" min="1" max="100" value="${qObj.passMark || 60}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Start Date</span><input id="eq-date" type="date" value="${ui.escapeHtml(qObj.startDate || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Start Time</span><input id="eq-time" type="time" value="${ui.escapeHtml(qObj.startTime || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Max Participants</span><input id="eq-max" type="number" min="1" value="${qObj.maxParticipants || 100}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+                <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Status</span><select id="eq-status" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"><option ${qObj.status==='Draft'?'selected':''}>Draft</option><option ${qObj.status==='Published'?'selected':''}>Published</option><option ${qObj.status==='Completed'?'selected':''}>Completed</option></select></label>
+              </div>
+              <div class="flex flex-wrap gap-4 text-body-sm">
+                <label class="inline-flex items-center gap-1.5"><input id="eq-rand" type="checkbox" ${qObj.randomizeQuestions?'checked':''}>Randomize</label>
+                <label class="inline-flex items-center gap-1.5"><input id="eq-shuf" type="checkbox" ${qObj.shuffleOptions?'checked':''}>Shuffle Options</label>
+                <label class="inline-flex items-center gap-1.5"><input id="eq-neg" type="checkbox" ${qObj.negativeMarking?'checked':''}>Negative Marking</label>
+              </div>
+            </div>
+          `, [
+            { label: 'Cancel', variant: 'secondary' },
+            { label: 'Save Quiz', variant: 'primary', onClick: async (root) => {
+              const title = root.querySelector('#eq-title').value.trim();
+              if (!title) { ui.toast('Title is required.', 'warning'); return false; }
+              store.update((st) => {
+                const target = st.quizzes.find((x) => x.id === qObj.id);
+                if (!target) return;
+                target.title = title;
+                target.durationMinutes = Number(root.querySelector('#eq-dur').value) || 30;
+                target.passMark = Number(root.querySelector('#eq-pass').value) || 60;
+                target.startDate = root.querySelector('#eq-date').value;
+                target.startTime = root.querySelector('#eq-time').value;
+                target.maxParticipants = Number(root.querySelector('#eq-max').value) || 100;
+                target.status = root.querySelector('#eq-status').value;
+                if (target.status === 'Published' && !target.pin) target.pin = store.generateQuizPin();
+                target.randomizeQuestions = root.querySelector('#eq-rand').checked;
+                target.shuffleOptions = root.querySelector('#eq-shuf').checked;
+                target.negativeMarking = root.querySelector('#eq-neg').checked;
+              });
+              await syncQuizToCloud(qObj.id);
+              populateSelector(); renderAll(); ui.toast('Quiz updated across all networks!', 'success');
+            }},
+          ]);
+        }));
+
+        // Question Bank (Edit / Delete)
         document.getElementById('bank-title').textContent = `${q.title} — Question Bank (${q.questions.length})`;
         document.getElementById('question-bank-list').innerHTML = q.questions.map((item, idx) => `
           <div class="py-gutter-sm flex items-start justify-between gap-4">
-            <div class="flex flex-col gap-0.5">
+            <div class="flex flex-col gap-0.5 min-w-0">
               <span class="font-label text-label-lg">Q${idx + 1}. ${ui.escapeHtml(item.text)}</span>
-              <span class="font-body text-body-sm text-success">Correct: ${letters[item.answerIndex]}) ${ui.escapeHtml(item.options[item.answerIndex])} · ${item.marks || 2} Marks</span>
+              <span class="font-body text-body-sm text-success">Correct: ${letters[item.answerIndex] || 'A'}) ${ui.escapeHtml(item.options[item.answerIndex] || '')} · ${item.marks || 2} Marks</span>
             </div>
-            <button type="button" data-del-q="${ui.escapeHtml(item.id)}" class="text-light-on-surface-variant hover:text-danger shrink-0" aria-label="Delete question">
-              <span class="material-symbols-outlined text-title-md">delete</span>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-edit-q="${ui.escapeHtml(item.id)}" class="px-2 py-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Edit</button>
+              <button type="button" data-del-q="${ui.escapeHtml(item.id)}" class="text-light-on-surface-variant hover:text-danger" aria-label="Delete question">
+                <span class="material-symbols-outlined text-title-md">delete</span>
+              </button>
+            </div>
           </div>
-        `).join('') || `<p class="py-4 text-body-sm text-light-on-surface-variant">No questions yet. Use Smart Bulk Paste above!</p>`;
+        `).join('') || `<p class="py-4 text-body-sm text-light-on-surface-variant">No questions yet. Use Smart Bulk Paste or Add Single Question above.</p>`;
+
+        document.querySelectorAll('[data-edit-q]').forEach((b) => b.addEventListener('click', () => {
+          if (!guardPremium('edit questions')) return;
+          const qid = b.getAttribute('data-edit-q');
+          const item = q.questions.find((x) => x.id === qid);
+          if (!item) return;
+          ui.showModal('Edit Question', `
+            <div class="flex flex-col gap-3">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Question Prompt</span><input id="edq-txt" type="text" value="${ui.escapeHtml(item.text)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Image URL (optional)</span><input id="edq-img" type="url" value="${ui.escapeHtml(item.imageUrl || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="edq-a" type="text" value="${ui.escapeHtml(item.options[0] || '')}" placeholder="Option A" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <input id="edq-b" type="text" value="${ui.escapeHtml(item.options[1] || '')}" placeholder="Option B" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <input id="edq-c" type="text" value="${ui.escapeHtml(item.options[2] || '')}" placeholder="Option C" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <input id="edq-d" type="text" value="${ui.escapeHtml(item.options[3] || '')}" placeholder="Option D" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <select id="edq-ans" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"><option value="0" ${item.answerIndex===0?'selected':''}>Correct: A</option><option value="1" ${item.answerIndex===1?'selected':''}>Correct: B</option><option value="2" ${item.answerIndex===2?'selected':''}>Correct: C</option><option value="3" ${item.answerIndex===3?'selected':''}>Correct: D</option></select>
+                <input id="edq-marks" type="number" min="1" value="${item.marks || 2}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              </div>
+            </div>
+          `, [
+            { label: 'Cancel', variant: 'secondary' },
+            { label: 'Save Question', variant: 'primary', onClick: async (root) => {
+              store.update((st) => {
+                const target = st.quizzes.find((x) => x.id === q.id);
+                const found = target && target.questions.find((x) => x.id === qid);
+                if (!found) return;
+                found.text = root.querySelector('#edq-txt').value.trim();
+                found.imageUrl = root.querySelector('#edq-img').value.trim();
+                const opts = [root.querySelector('#edq-a').value.trim(), root.querySelector('#edq-b').value.trim(), root.querySelector('#edq-c').value.trim(), root.querySelector('#edq-d').value.trim()].filter((v, idx) => idx < 2 || v !== '');
+                found.options = opts;
+                found.answerIndex = Math.min(Number(root.querySelector('#edq-ans').value) || 0, opts.length - 1);
+                found.marks = Number(root.querySelector('#edq-marks').value) || 2;
+              });
+              await syncQuizToCloud(q.id);
+              renderAll(); ui.toast('Question updated!', 'success');
+            }},
+          ]);
+        }));
 
         document.querySelectorAll('[data-del-q]').forEach((b) => b.addEventListener('click', async () => {
           if (!guardPremium('delete questions')) return;
@@ -1031,10 +1145,10 @@ Answer: C</textarea>
           ui.toast('Question deleted.', 'info');
         }));
 
-        // Participants table
+        // Participants table (Edit / Delete)
         const pQuery = document.getElementById('part-search').value.trim().toLowerCase();
         const pRows = stats.participants.filter((p) =>
-          !pQuery || p.name.toLowerCase().includes(pQuery) || p.email.toLowerCase().includes(pQuery)
+          !pQuery || p.name.toLowerCase().includes(pQuery) || (p.email || '').toLowerCase().includes(pQuery)
         );
         document.getElementById('participants-tbody').innerHTML = pRows.map((p) => `
           <tr>
@@ -1044,8 +1158,52 @@ Answer: C</textarea>
             <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">${ui.formatDuration(p.timeSec)}</td>
             <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${p.status === 'Pass' ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}">${ui.escapeHtml(p.status)}</span></td>
             <td class="px-gutter-md py-gutter-sm font-label text-label-sm text-accent">${p.certId ? `<a href="./verify.html?id=${encodeURIComponent(p.certId)}" class="hover:underline">${ui.escapeHtml(p.certTier)}</a>` : ui.escapeHtml(p.certTier)}</td>
+            <td class="px-gutter-md py-gutter-sm">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-edit-part="${ui.escapeHtml(p.id)}" class="px-2 py-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm">Edit</button>
+                <button type="button" data-del-part="${ui.escapeHtml(p.id)}" class="px-2 py-1 rounded-sm bg-danger text-white font-label text-label-sm">Delete</button>
+              </div>
+            </td>
           </tr>
-        `).join('') || `<tr><td colspan="6" class="px-gutter-md py-6 text-center text-light-on-surface-variant">No participants found.</td></tr>`;
+        `).join('') || `<tr><td colspan="7" class="px-gutter-md py-6 text-center text-light-on-surface-variant">No participants found.</td></tr>`;
+
+        document.querySelectorAll('[data-edit-part]').forEach((b) => b.addEventListener('click', () => {
+          if (!guardPremium('edit participants')) return;
+          const p = stats.participants.find((x) => x.id === b.getAttribute('data-edit-part'));
+          if (!p) return;
+          ui.showModal('Edit Participant', `
+            <div class="flex flex-col gap-3">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Name</span><input id="epart-name" type="text" value="${ui.escapeHtml(p.name)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Institution</span><input id="epart-inst" type="text" value="${ui.escapeHtml(p.institution || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Email</span><input id="epart-email" type="email" value="${ui.escapeHtml(p.email || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Phone</span><input id="epart-phone" type="tel" value="${ui.escapeHtml(p.phone || '')}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+            </div>
+          `, [
+            { label: 'Cancel', variant: 'secondary' },
+            { label: 'Save', variant: 'primary', onClick: async (root) => {
+              const res = await api.cloudAdminUpdateParticipant(getAdminToken(), {
+                id: p.id, name: root.querySelector('#epart-name').value.trim(),
+                institution: root.querySelector('#epart-inst').value.trim(),
+                email: root.querySelector('#epart-email').value.trim(),
+                phone: root.querySelector('#epart-phone').value.trim(),
+              });
+              if (!res || !res.ok) { ui.toast((res && res.error) || 'Update failed.', 'error'); return; }
+              await refreshAdminCloud(); ui.toast('Participant updated.', 'success');
+            }},
+          ]);
+        }));
+        document.querySelectorAll('[data-del-part]').forEach((b) => b.addEventListener('click', () => {
+          if (!guardPremium('remove participants')) return;
+          const pid = b.getAttribute('data-del-part');
+          ui.showModal('Remove Participant', `<p class="text-body-md">Permanently delete this participant entry?</p>`, [
+            { label: 'Cancel', variant: 'secondary' },
+            { label: 'Delete', variant: 'danger', onClick: async () => {
+              const res = await api.cloudAdminDeleteParticipant(getAdminToken(), pid);
+              if (!res || !res.ok) { ui.toast((res && res.error) || 'Delete failed.', 'error'); return; }
+              await refreshAdminCloud(); ui.toast('Participant removed.', 'info');
+            }},
+          ]);
+        }));
 
         // Admin Leaderboard Podium
         document.getElementById('admin-lb-podium').innerHTML = stats.top3.map((p, i) => {
@@ -1060,42 +1218,80 @@ Answer: C</textarea>
           `;
         }).join('') || `<p class="text-body-sm text-light-on-surface-variant">No rankings yet.</p>`;
 
-        // Feedback Form Builder
-        const fFields = q.feedbackFields || [
-          { id: 'ff-1', label: 'Overall Competition Experience', type: 'rating', required: true },
-          { id: 'ff-2', label: 'Additional Comments', type: 'long_answer', required: false },
-        ];
-        document.getElementById('fb-builder-list').innerHTML = fFields.map((ff) => `
+        // Feedback Form Builder (Edit / Delete, synced to cloud; zero sample defaults)
+        const fFields = q.feedbackFields || [];
+        document.getElementById('fb-builder-list').innerHTML = fFields.length ? fFields.map((ff) => `
           <div class="p-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2">
             <div>
               <span class="font-label text-label-md">${ui.escapeHtml(ff.label)}</span>
               <span class="ml-2 font-mono text-label-sm text-accent">${ui.escapeHtml(ff.type)}${ff.required ? ' · required' : ''}</span>
             </div>
-            <button type="button" data-del-ff="${ui.escapeHtml(ff.id)}" class="text-light-on-surface-variant hover:text-danger"><span class="material-symbols-outlined text-title-md">delete</span></button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-edit-ff="${ui.escapeHtml(ff.id)}" class="px-2 py-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">Edit</button>
+              <button type="button" data-del-ff="${ui.escapeHtml(ff.id)}" class="text-light-on-surface-variant hover:text-danger"><span class="material-symbols-outlined text-title-md">delete</span></button>
+            </div>
           </div>
-        `).join('');
-        document.querySelectorAll('[data-del-ff]').forEach((b) => b.addEventListener('click', () => {
+        `).join('') : `<p class="py-2 text-body-sm text-light-on-surface-variant">No custom feedback fields added yet. Click <strong>+ Add Field</strong> above.</p>`;
+        document.querySelectorAll('[data-edit-ff]').forEach((b) => b.addEventListener('click', () => {
+          if (!guardPremium('edit feedback fields')) return;
+          const fid = b.getAttribute('data-edit-ff');
+          const ff = fFields.find((x) => x.id === fid);
+          if (!ff) return;
+          ui.showModal('Edit Feedback Field', `
+            <div class="flex flex-col gap-3">
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Label</span><input id="eff-lbl" type="text" value="${ui.escapeHtml(ff.label)}" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Type</span><select id="eff-type" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"><option value="rating" ${ff.type==='rating'?'selected':''}>Rating (1–5)</option><option value="text" ${ff.type==='text'?'selected':''}>Short Text</option><option value="long_answer" ${ff.type==='long_answer'?'selected':''}>Long Answer</option><option value="yes_no" ${ff.type==='yes_no'?'selected':''}>Yes / No</option><option value="multiple_choice" ${ff.type==='multiple_choice'?'selected':''}>Multiple Choice</option></select></label>
+              <label class="inline-flex items-center gap-2"><input id="eff-req" type="checkbox" ${ff.required?'checked':''}><span class="font-label text-label-sm">Required field</span></label>
+            </div>
+          `, [
+            { label: 'Cancel', variant: 'secondary' },
+            { label: 'Save', variant: 'primary', onClick: async (root) => {
+              store.update((st) => {
+                const target = st.quizzes.find((x) => x.id === q.id);
+                const found = target && target.feedbackFields && target.feedbackFields.find((x) => x.id === fid);
+                if (!found) return;
+                found.label = root.querySelector('#eff-lbl').value.trim();
+                found.type = root.querySelector('#eff-type').value;
+                found.required = root.querySelector('#eff-req').checked;
+              });
+              await syncQuizToCloud(q.id);
+              renderAll(); ui.toast('Feedback field updated!', 'success');
+            }},
+          ]);
+        }));
+        document.querySelectorAll('[data-del-ff]').forEach((b) => b.addEventListener('click', async () => {
+          if (!guardPremium('delete feedback fields')) return;
           const fid = b.getAttribute('data-del-ff');
           store.update((st) => {
             const target = st.quizzes.find((x) => x.id === q.id);
             if (target && target.feedbackFields) target.feedbackFields = target.feedbackFields.filter((x) => x.id !== fid);
           });
-          renderAll();
+          await syncQuizToCloud(q.id);
+          renderAll(); ui.toast('Feedback field removed.', 'info');
         }));
 
-        // Feedback responses
+        // Feedback responses (with delete)
         const avgRating = stats.feedback.length ? (stats.feedback.reduce((a, b) => a + b.rating, 0) / stats.feedback.length).toFixed(1) : '—';
         document.getElementById('fb-title').textContent = `Feedback Responses (${stats.feedback.length})`;
         document.getElementById('fb-summary').textContent = `Average Rating: ${avgRating} / 5.0 · Required before certificate download`;
         document.getElementById('feedback-list').innerHTML = stats.feedback.map((f) => `
           <div class="py-gutter-sm flex flex-col gap-1">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="font-label text-label-md">${ui.escapeHtml(f.name)}</span>
-              <span class="text-gold font-mono text-label-sm">${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-gold font-mono text-label-sm">${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}</span>
+                <button type="button" data-del-fb="${ui.escapeHtml(f.id)}" class="px-1.5 py-0.5 rounded-sm text-danger hover:bg-danger/15 font-label text-label-sm">Delete</button>
+              </div>
             </div>
             <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(f.comment)}</p>
           </div>
         `).join('') || `<p class="py-4 text-body-sm text-light-on-surface-variant">No feedback submitted for this quiz yet.</p>`;
+        document.querySelectorAll('[data-del-fb]').forEach((b) => b.addEventListener('click', async () => {
+          const fid = b.getAttribute('data-del-fb');
+          const res = await api.cloudAdminDeleteFeedback(getAdminToken(), fid);
+          if (!res || !res.ok) { ui.toast((res && res.error) || 'Failed to delete feedback.', 'error'); return; }
+          await refreshAdminCloud(); ui.toast('Feedback response removed.', 'info');
+        }));
       }
 
       // Smart Bulk Paste
@@ -1114,6 +1310,20 @@ Answer: C</textarea>
         runParse();
         ui.toast(`Parsed ${pendingParsed.length} question(s)!`, pendingParsed.length ? 'success' : 'warning');
       });
+      document.getElementById('clear-all-q-btn').addEventListener('click', () => {
+        if (!guardPremium('clear questions')) return;
+        const quizId = document.getElementById('quiz-selector').value;
+        if (!quizId) return;
+        ui.showModal('Clear All Questions', `<p class="text-body-md">Remove all questions from this quiz?</p>`, [
+          { label: 'Cancel', variant: 'secondary' },
+          { label: 'Clear All', variant: 'danger', onClick: async () => {
+            store.update((st) => { const t = st.quizzes.find((x) => x.id === quizId); if (t) t.questions = []; });
+            await syncQuizToCloud(quizId);
+            renderAll(); ui.toast('All questions cleared.', 'info');
+          }},
+        ]);
+      });
+
       document.getElementById('add-all-q-btn').addEventListener('click', async () => {
         if (!guardPremium('add questions')) return;
         if (!pendingParsed.length) { ui.toast('Parse questions first.', 'warning'); return; }
@@ -1261,9 +1471,10 @@ Answer: C</textarea>
 
       // Add Feedback Form field modal
       document.getElementById('add-fb-field-btn').addEventListener('click', () => {
+        if (!guardPremium('add feedback fields')) return;
         ui.showModal('Add Feedback Form Field', `
           <div class="flex flex-col gap-3">
-            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Field Label</span><input id="ff-lbl" type="text" placeholder="e.g. How clear were the questions?" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Field Label</span><input id="ff-lbl" type="text" placeholder="Enter field label" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"></label>
             <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Field Type</span><select id="ff-type" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"><option value="rating">Rating (1–5)</option><option value="text">Short Text</option><option value="long_answer">Long Answer</option><option value="yes_no">Yes / No</option><option value="multiple_choice">Multiple Choice</option></select></label>
             <label class="inline-flex items-center gap-2"><input id="ff-req" type="checkbox" checked class="rounded-sm"><span class="font-label text-label-sm">Required field</span></label>
           </div>
@@ -1272,8 +1483,9 @@ Answer: C</textarea>
           {
             label: 'Add Field',
             variant: 'primary',
-            onClick: (root) => {
-              const label = root.querySelector('#ff-lbl').value.trim() || 'Additional Feedback';
+            onClick: async (root) => {
+              const label = root.querySelector('#ff-lbl').value.trim();
+              if (!label) { ui.toast('Label is required.', 'warning'); return false; }
               const type = root.querySelector('#ff-type').value;
               const required = root.querySelector('#ff-req').checked;
               const quizId = document.getElementById('quiz-selector').value;
@@ -1283,6 +1495,7 @@ Answer: C</textarea>
                 if (!Array.isArray(target.feedbackFields)) target.feedbackFields = [];
                 target.feedbackFields.push({ id: 'ff-' + Date.now(), label, type, required });
               });
+              await syncQuizToCloud(quizId);
               renderAll();
               ui.toast(`Added "${label}" to feedback form.`, 'success');
             },
