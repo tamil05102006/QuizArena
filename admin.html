@@ -607,8 +607,9 @@
       api.syncCatalogIntoLocalCache().then(() => {
         if (syncAuthGate()) refreshAdminCloud();
       });
-      const letters = ['A', 'B', 'C', 'D'];
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
       let pendingParsed = [];
+      let pendingInvalid = [];
 
       const pageTitles = {
         dashboard: 'Quiz-Scoped Dashboard',
@@ -1294,21 +1295,50 @@
         }));
       }
 
-      // Smart Bulk Paste
+      // Smart Bulk Paste (strict parsing, shows ALL options & validates correct answer before saving)
       function runParse() {
         const raw = document.getElementById('bulk-paste-input').value;
-        pendingParsed = ui.parseBulkQuestions(raw);
-        document.getElementById('detected-title').textContent = `Detected Questions (${pendingParsed.length})`;
-        document.getElementById('parsed-preview').innerHTML = pendingParsed.map((q, i) => `
-          <article class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1">
-            <span class="font-label text-label-lg">Q${i + 1}. ${ui.escapeHtml(q.text)}</span>
-            <span class="font-body text-body-sm text-success">Correct: ${letters[q.answerIndex]}) ${ui.escapeHtml(q.options[q.answerIndex])} · ${q.marks} Marks</span>
-          </article>
-        `).join('') || `<p class="text-body-sm text-warning">No questions detected. Separate blocks with a blank line and include A)–D) + Answer: X.</p>`;
+        const report = ui.parseBulkQuestionsWithReport(raw);
+        pendingParsed = report.valid;
+        pendingInvalid = report.invalid;
+        const total = report.all.length;
+        document.getElementById('detected-title').textContent = pendingInvalid.length
+          ? `Detected Questions (${pendingParsed.length} valid, ${pendingInvalid.length} invalid)`
+          : `Detected Questions (${pendingParsed.length})`;
+
+        if (!total) {
+          document.getElementById('parsed-preview').innerHTML =
+            `<p class="text-body-sm text-warning">No questions detected. Format each question with A)–D) options and an explicit Answer line (e.g. Answer: B) or mark the correct option with *.</p>`;
+          return;
+        }
+
+        document.getElementById('parsed-preview').innerHTML = report.all.map((q, i) => {
+          const borderCls = q.isValid
+            ? 'border-light-outline-variant dark:border-dark-outline-variant'
+            : 'border-danger bg-danger/10';
+          const optsHtml = q.options.map((opt, oi) => {
+            const isCorrect = q.isValid && oi === q.answerIndex;
+            return `<li class="${isCorrect ? 'text-success font-semibold' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}">${letters[oi] || (oi + 1)}) ${opt ? ui.escapeHtml(opt) : '<em class="text-danger">(missing)</em>'}${isCorrect ? ' ✓' : ''}</li>`;
+          }).join('');
+          const statusHtml = q.isValid
+            ? `<span class="font-body text-body-sm text-success">Correct: ${letters[q.answerIndex]}) ${ui.escapeHtml(q.options[q.answerIndex])} · ${q.marks} Marks</span>`
+            : `<div class="font-body text-body-sm text-danger">${q.errors.map((err) => ui.escapeHtml(err)).join(' ')}</div>`;
+          return `
+            <article class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border ${borderCls} flex flex-col gap-1.5">
+              <span class="font-label text-label-lg">Q${i + 1}. ${ui.escapeHtml(q.text || '(Missing question text)')}</span>
+              <ul class="pl-4 text-body-sm flex flex-col gap-0.5">${optsHtml}</ul>
+              ${statusHtml}
+            </article>
+          `;
+        }).join('');
       }
       document.getElementById('parse-btn').addEventListener('click', () => {
         runParse();
-        ui.toast(`Parsed ${pendingParsed.length} question(s)!`, pendingParsed.length ? 'success' : 'warning');
+        if (pendingInvalid.length) {
+          ui.toast(`${pendingParsed.length} valid, ${pendingInvalid.length} question(s) need attention before saving.`, 'warning');
+        } else {
+          ui.toast(`Parsed ${pendingParsed.length} valid question(s)!`, pendingParsed.length ? 'success' : 'warning');
+        }
       });
       document.getElementById('clear-all-q-btn').addEventListener('click', () => {
         if (!guardPremium('clear questions')) return;
@@ -1326,19 +1356,50 @@
 
       document.getElementById('add-all-q-btn').addEventListener('click', async () => {
         if (!guardPremium('add questions')) return;
-        if (!pendingParsed.length) { ui.toast('Parse questions first.', 'warning'); return; }
         const quizId = document.getElementById('quiz-selector').value;
+        if (!quizId) { ui.toast('Create or select a quiz first.', 'warning'); return; }
+        // Re-validate from current textarea if not yet parsed
+        if (!pendingParsed.length && !pendingInvalid.length && document.getElementById('bulk-paste-input').value.trim()) {
+          runParse();
+        }
+        if (pendingInvalid.length) {
+          ui.toast(`Fix ${pendingInvalid.length} invalid question(s) (highlighted in red) before saving.`, 'error');
+          return;
+        }
+        if (!pendingParsed.length) { ui.toast('Parse valid questions first.', 'warning'); return; }
+
+        // Final strict pre-save validation of every question, option, and answerIndex
+        const cleaned = [];
+        for (let i = 0; i < pendingParsed.length; i++) {
+          const item = pendingParsed[i];
+          const opts = Array.isArray(item.options) ? item.options.map((o) => String(o || '').trim()) : [];
+          if (!item.text || opts.length < 2 || opts.some((o) => !o) || item.answerIndex < 0 || item.answerIndex >= opts.length) {
+            ui.toast(`Question ${i + 1} failed validation (check options & correct answer).`, 'error');
+            return;
+          }
+          cleaned.push({
+            id: item.id,
+            type: 'multiple_choice',
+            text: item.text,
+            options: opts,
+            answerIndex: item.answerIndex,
+            marks: item.marks || 2,
+          });
+        }
+
         store.update((st) => {
           const target = st.quizzes.find((x) => x.id === quizId);
-          if (target) target.questions.push(...pendingParsed);
+          if (target) target.questions.push(...cleaned);
         });
-        const count = pendingParsed.length;
+        const count = cleaned.length;
         if (!await syncQuizToCloud(quizId)) { await refreshAdminCloud(); return; }
         pendingParsed = [];
+        pendingInvalid = [];
+        document.getElementById('bulk-paste-input').value = '';
         document.getElementById('parsed-preview').innerHTML = '';
         document.getElementById('detected-title').textContent = 'Detected Questions (0)';
         renderAll();
-        ui.toast(`Added ${count} questions & synced across all networks!`, 'success');
+        ui.toast(`Added ${count} verified question(s) with all options & exact answers!`, 'success');
       });
 
       // Create Quiz (defaults date to today; PIN auto-generated on Publish)

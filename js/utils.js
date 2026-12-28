@@ -229,52 +229,321 @@
   }
 
   /**
-   * Smart Bulk Paste MCQ Parser
-   * Parses numbered questions with A)-D) or A.-D. options and Answer:/Ans: line.
+   * Smart Bulk Paste MCQ Parser (Strict & Multi-Format)
+   * - Supports blank-line-separated AND consecutively numbered questions (even with no blank line)
+   * - Supports A), A., A:, A-, (A), [A], inline multi-option lines, and up to 6 options (A–F)
+   * - Never invents fake placeholder options or silently defaults answerIndex to 0 (Option A)
+   * - Matches explicit answer keys (Answer:/Ans:/Correct Answer:/Key:/inline * or (correct))
+   *   and matches answer text exactly against parsed options without letter-prefix bugs
+   * - Supports a separate trailing "Answer Key:" section (e.g. "1. B  2. D" or line-by-line)
    */
-  function parseBulkQuestions(rawText) {
-    const blocks = String(rawText || '')
-      .replace(/\r\n/g, '\n')
-      .trim()
-      .split(/\n\s*\n+/);
-    const parsed = [];
-    const letters = ['A', 'B', 'C', 'D'];
+  function parseBulkQuestionsWithReport(rawText) {
+    const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const normalizeText = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+    const stripInlineCorrectMarker = (text) => {
+      let isCorrect = false;
+      let cleaned = String(text || '').trim();
+      // Leading * or checkmark
+      if (/^[\*✓✔✅]\s*/.test(cleaned)) {
+        isCorrect = true;
+        cleaned = cleaned.replace(/^[\*✓✔✅]\s*/, '').trim();
+      }
+      // Trailing *, (correct), [correct], (ans), ✓, ✔, ✅
+      if (/(?:\s*[\*✓✔✅]|\s*[\(\[]\s*(?:correct(?:\s+answer)?|ans|right)\s*[\)\]])\s*$/i.test(cleaned)) {
+        isCorrect = true;
+        cleaned = cleaned.replace(/(?:\s*[\*✓✔✅]|\s*[\(\[]\s*(?:correct(?:\s+answer)?|ans|right)\s*[\)\]])\s*$/i, '').trim();
+      }
+      return { text: cleaned, isCorrect };
+    };
 
-    blocks.forEach((block, idx) => {
-      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
-      if (lines.length < 3) return;
-      const questionText = lines[0].replace(/^(?:Q?\d+[\.\):\-]\s*)/i, '').trim();
+    const fullText = String(rawText || '').replace(/\r\n?/g, '\n').replace(/\u00A0/g, ' ').trim();
+    if (!fullText) return { valid: [], invalid: [], all: [] };
+
+    // 1. Extract optional trailing "Answer Key:" section if present
+    const answerKeyMap = {};
+    let bodyText = fullText;
+    const keySectionMatch = fullText.match(/(?:^|\n)\s*(?:answer\s*key|answers?\s*list|answers)\s*[:\-]?\s*\n([\s\S]+)$/i);
+    if (keySectionMatch) {
+      const keyBody = keySectionMatch[1].trim();
+      // Only treat as trailing key section if it does NOT look like full questions with options
+      const looksLikeKey = !/(?:^|\n)\s*[\(\[]?[A-Fa-f][\)\]\.\:\-]\s+.{3,}/.test(keyBody) ||
+        /^\s*(?:Q?\d+\s*[\.\)\:\-]\s*[A-Fa-f](?:\s*[,;\|\s]|$))+/i.test(keyBody);
+      if (looksLikeKey) {
+        bodyText = fullText.slice(0, keySectionMatch.index).trim();
+        const pairs = keyBody.matchAll(/(?:^|[,;\|\s])Q?(\d+)\s*[\.\)\:\-=]\s*[\(\[]?\s*(?:option\s+|opt\s+)?([A-Fa-f])\s*[\)\]\.]?(?=$|[,;\|\s])/gim);
+        for (const m of pairs) {
+          answerKeyMap[parseInt(m[1], 10)] = m[2].toUpperCase();
+        }
+      }
+    }
+
+    // 2. Helper to split a single line if it packs multiple options (e.g. "A) One  B) Two  C) Three  D) Four")
+    function splitInlineOptions(line) {
+      // Only split lines that actually start with option A (never split question prose that mentions A)/B))
+      if (!/^\*?\s*[\(\[]?A[\)\]\.\:]\s+/i.test(line)) return [line];
+      const hits = [...line.matchAll(/(?:^|\s{2,}|\t|\s+(?=\*?[\(\[]?[A-Fa-f][\)\]\.\:]\s))(?:\*?\s*[\(\[]?([A-Fa-f])[\)\]\.\:]\s+)/g)];
+      // Check sequential A, B... starting from first hit
+      if (hits.length >= 2) {
+        const firstLetter = hits[0][1].toUpperCase();
+        const secondLetter = hits[1][1].toUpperCase();
+        if (LETTERS.indexOf(firstLetter) === 0 && LETTERS.indexOf(secondLetter) === 1) {
+          const out = [];
+          for (let h = 0; h < hits.length; h++) {
+            const start = hits[h].index;
+            const end = h + 1 < hits.length ? hits[h + 1].index : line.length;
+            const seg = line.slice(start, end).trim();
+            if (seg) out.push(seg);
+          }
+          return out;
+        }
+      }
+      return [line];
+    }
+
+    // 3. Split bodyText into question blocks (supports blank lines OR consecutive numbered questions)
+    const rawLines = bodyText.split('\n');
+    const blocks = [];
+    let cur = [];
+    let curHasOption = false;
+    let curHasAnswer = false;
+    const isQuestionStart = (ln) => /^(?:Q\.?\s*)?\d+\s*[\.\)\:\-]\s+\S/i.test(ln);
+    const isOptionLine = (ln) => /^\*?\s*[\(\[]?[A-Fa-f][\)\]\.\:\-]\s+\S/.test(ln);
+    const isAnswerLine = (ln) => /^(?:correct\s+answer|correct\s+option|right\s+answer|answer\s+key|answer|ans|correct|key|sol|solution)\s*(?:[:\-=\.]|\bis\b)\s*.+/i.test(ln);
+
+    for (const rawLine of rawLines) {
+      const line = rawLine.trim();
+      if (!line) {
+        if (cur.length) {
+          blocks.push(cur);
+          cur = [];
+          curHasOption = false;
+          curHasAnswer = false;
+        }
+        continue;
+      }
+      // Start a new block even without blank line when a numbered question follows options or an answer
+      if (cur.length && isQuestionStart(line) && (curHasOption || curHasAnswer)) {
+        blocks.push(cur);
+        cur = [];
+        curHasOption = false;
+        curHasAnswer = false;
+      }
+      cur.push(line);
+      if (isOptionLine(line)) curHasOption = true;
+      if (isAnswerLine(line)) curHasAnswer = true;
+    }
+    if (cur.length) blocks.push(cur);
+
+    // 4. Resolve explicit answer text/letter strictly (returns -1 if unmatched or ambiguous!)
+    function resolveAnswerIndex(rawAns, optionsList) {
+      if (!rawAns) return { index: -1, raw: '' };
+      const cleaned = rawAns.trim().replace(/^[\(\[]\s*/, '').replace(/\s*[\)\]]$/, '').trim();
+      if (!cleaned) return { index: -1, raw: rawAns };
+
+      // Case A: Exact letter reference only: "B", "b)", "Option B", "Choice C", "Opt D"
+      const letterOnly = cleaned.match(/^(?:option|opt|choice)?\s*[\(\[]?([A-Fa-f])[\)\]\.]?$/i);
+      if (letterOnly) {
+        const idx = LETTERS.indexOf(letterOnly[1].toUpperCase());
+        return { index: idx, raw: letterOnly[1].toUpperCase(), mode: 'letter' };
+      }
+
+      // Case B: Letter followed by option text, e.g. "B) Stack" or "B. Stack"
+      const letterWithText = cleaned.match(/^[\(\[]?([A-Fa-f])[\)\]\.\:\-]\s+(.+)$/);
+      if (letterWithText) {
+        const idx = LETTERS.indexOf(letterWithText[1].toUpperCase());
+        const optTxt = normalizeText(letterWithText[2]).toLowerCase();
+        if (idx >= 0 && optionsList[idx] && normalizeText(optionsList[idx]).toLowerCase() === optTxt) {
+          return { index: idx, raw: letterWithText[1].toUpperCase(), mode: 'letter+text' };
+        }
+        // Fallback: check exact text match among all options before trusting letter
+        const textMatch = optionsList.findIndex((o) => o && normalizeText(o).toLowerCase() === optTxt);
+        if (textMatch >= 0) return { index: textMatch, raw: cleaned, mode: 'text' };
+        return { index: idx, raw: letterWithText[1].toUpperCase(), mode: 'letter' };
+      }
+
+      // Case C: Exact text match against parsed options (prevents "Binary" -> "B", "Apple" -> "A" bugs!)
+      const normAns = normalizeText(cleaned).toLowerCase();
+      const exactIdx = optionsList.findIndex((o) => o && normalizeText(o).toLowerCase() === normAns);
+      if (exactIdx >= 0) {
+        return { index: exactIdx, raw: cleaned, mode: 'text' };
+      }
+
+      // Case D: Explicit numeric option index like "Option 2" or "Choice 3"
+      const numOpt = cleaned.match(/^(?:option|opt|choice)\s+(\d+)$/i);
+      if (numOpt) {
+        const idx = parseInt(numOpt[1], 10) - 1;
+        return { index: idx >= 0 && idx < optionsList.length ? idx : -1, raw: cleaned, mode: 'number' };
+      }
+
+      return { index: -1, raw: cleaned, mode: 'unmatched' };
+    }
+
+    const valid = [];
+    const invalid = [];
+    const all = [];
+    const stamp = Date.now();
+
+    blocks.forEach((blockLines, bIdx) => {
+      // Expand inline multi-option lines
+      const expanded = [];
+      for (const ln of blockLines) {
+        expanded.push(...splitInlineOptions(ln));
+      }
+
+      // Question number extraction (for matching trailing Answer Key section)
+      const qNumMatch = expanded[0].match(/^(?:Q\.?\s*)?(\d+)\s*[\.\)\:\-]\s*/i);
+      const qNumber = qNumMatch ? parseInt(qNumMatch[1], 10) : (bIdx + 1);
+
+      const questionParts = [];
       const options = [];
-      let answerIndex = 0;
+      const inlineCorrectIndices = [];
+      let rawAnswerStr = '';
       let marks = 2;
+      let readingOptions = false;
+      let lastOptIdx = -1;
 
-      for (let i = 1; i < lines.length; i++) {
-        const line = lines[i];
-        const optMatch = line.match(/^([A-Da-d])[\)\.\:]\s*(.+)$/);
-        const ansMatch = line.match(/^(?:Answer|Ans|Correct)\s*[:\-]\s*([A-Da-d])/i);
-        const marksMatch = line.match(/^Marks?\s*[:\-]\s*(\d+)/i);
-        if (optMatch) {
-          const letterIdx = letters.indexOf(optMatch[1].toUpperCase());
-          if (letterIdx >= 0) options[letterIdx] = optMatch[2].trim();
-        } else if (ansMatch) {
-          answerIndex = Math.max(0, letters.indexOf(ansMatch[1].toUpperCase()));
-        } else if (marksMatch) {
-          marks = Math.max(1, parseInt(marksMatch[1], 10) || 2);
+      for (let i = 0; i < expanded.length; i++) {
+        let line = expanded[i].trim();
+        if (!line) continue;
+
+        // Marks extraction
+        const marksLineMatch = line.match(/^(?:marks?|points?|pts?)\s*[:\-=]\s*(\d+)/i);
+        if (marksLineMatch) {
+          marks = Math.max(1, parseInt(marksLineMatch[1], 10) || 2);
+          continue;
+        }
+        const inlineMarksMatch = line.match(/[\(\[]\s*(\d+)\s*(?:marks?|pts?|points?)\s*[\)\]]\s*$/i);
+        if (inlineMarksMatch && i === 0) {
+          marks = Math.max(1, parseInt(inlineMarksMatch[1], 10) || 2);
+          line = line.replace(inlineMarksMatch[0], '').trim();
+        }
+
+        // Answer key line
+        const ansLineMatch = line.match(/^(?:correct\s+answer|correct\s+option|right\s+answer|answer\s+key|answer|ans|correct|key|sol|solution)\s*(?:[:\-=\.]|\bis\b)\s*(.+)$/i);
+        if (ansLineMatch && readingOptions) {
+          rawAnswerStr = ansLineMatch[1].trim();
+          continue;
+        }
+
+        // Option line (supports A), A., A:, A-, (A), [A], optional leading *)
+        const optMatch = line.match(/^([\*✓✔✅]\s*)?[\(\[]?([A-Fa-f])[\)\]\.\:\-]\s*(.+)$/);
+        if (optMatch && (i > 0 || questionParts.length > 0)) {
+          const leadStar = Boolean(optMatch[1]);
+          const letter = optMatch[2].toUpperCase();
+          const optIdx = LETTERS.indexOf(letter);
+          if (optIdx >= 0) {
+            const cleanedOpt = stripInlineCorrectMarker(optMatch[3]);
+            // Guard: make sure first line with "A. ..." isn't skipped if it's actually an option after question text
+            if (options[optIdx] !== undefined && questionParts.length === 0) {
+              questionParts.push(line);
+              continue;
+            }
+            options[optIdx] = cleanedOpt.text;
+            lastOptIdx = optIdx;
+            readingOptions = true;
+            if (leadStar || cleanedOpt.isCorrect) {
+              if (!inlineCorrectIndices.includes(optIdx)) inlineCorrectIndices.push(optIdx);
+            }
+            continue;
+          }
+        }
+
+        // Before options start -> part of question text
+        if (!readingOptions) {
+          const strippedQ = i === 0
+            ? line.replace(/^(?:Q\.?\s*)?\d+\s*[\.\)\:\-]\s*/i, '').trim()
+            : line;
+          if (strippedQ) questionParts.push(strippedQ);
+        } else if (lastOptIdx >= 0 && !ansLineMatch) {
+          // Multi-line continuation of previous option (only if not another answer line)
+          const contCleaned = stripInlineCorrectMarker(line);
+          options[lastOptIdx] = `${options[lastOptIdx]} ${contCleaned.text}`.trim();
+          if (contCleaned.isCorrect && !inlineCorrectIndices.includes(lastOptIdx)) {
+            inlineCorrectIndices.push(lastOptIdx);
+          }
         }
       }
 
-      if (questionText && options.filter(Boolean).length >= 2) {
-        parsed.push({
-          id: 'q-bulk-' + Date.now() + '-' + idx,
-          text: questionText,
-          options: [0, 1, 2, 3].map((i) => options[i] || `Option ${letters[i]}`),
-          answerIndex: Math.min(answerIndex, 3),
-          marks,
-        });
+      const questionText = questionParts.join(' ').trim();
+      // Preserve option order cleanly without inserting fake placeholder text
+      const denseOptions = [];
+      let maxIdx = -1;
+      for (let k = 0; k < options.length; k++) {
+        if (options[k] !== undefined && String(options[k]).trim() !== '') maxIdx = k;
       }
+      for (let k = 0; k <= maxIdx; k++) {
+        denseOptions.push(options[k] !== undefined ? String(options[k]).trim() : '');
+      }
+
+      // Resolve correct answer strictly (NO auto-defaulting to Option A!)
+      let answerIndex = -1;
+      let answerSource = '';
+      const errors = [];
+
+      if (rawAnswerStr) {
+        const resolved = resolveAnswerIndex(rawAnswerStr, denseOptions);
+        answerIndex = resolved.index;
+        answerSource = resolved.raw || rawAnswerStr;
+      } else if (inlineCorrectIndices.length === 1) {
+        answerIndex = inlineCorrectIndices[0];
+        answerSource = LETTERS[answerIndex] + ' (marked)';
+      } else if (inlineCorrectIndices.length > 1) {
+        errors.push(`Multiple options marked as correct (${inlineCorrectIndices.map((i) => LETTERS[i]).join(', ')}). Specify exactly one.`);
+      } else if (answerKeyMap[qNumber]) {
+        const keyLetter = answerKeyMap[qNumber];
+        answerIndex = LETTERS.indexOf(keyLetter);
+        answerSource = keyLetter + ' (answer key)';
+      }
+
+      // Strict validation checks
+      if (!questionText) {
+        errors.push('Missing question text.');
+      }
+      const nonEmptyCount = denseOptions.filter(Boolean).length;
+      if (nonEmptyCount < 2) {
+        errors.push(`At least 2 options are required (detected ${nonEmptyCount}).`);
+      }
+      const missingOptLabels = denseOptions
+        .map((v, i) => (!v ? LETTERS[i] : null))
+        .filter(Boolean);
+      if (missingOptLabels.length) {
+        errors.push(`Missing option text for: ${missingOptLabels.join(', ')}.`);
+      }
+      if (inlineCorrectIndices.length <= 1) {
+        if (answerIndex < 0) {
+          errors.push(
+            rawAnswerStr
+              ? `Answer "${rawAnswerStr}" did not match any parsed option.`
+              : 'Missing correct answer key (add e.g. "Answer: B" or mark with *).'
+          );
+        } else if (answerIndex >= denseOptions.length || !denseOptions[answerIndex]) {
+          errors.push(
+            `Answer "${answerSource}" does not match parsed options (${LETTERS.slice(0, denseOptions.length).join('–')}).`
+          );
+        }
+      }
+
+      const item = {
+        id: 'q-bulk-' + stamp + '-' + bIdx,
+        number: qNumber,
+        text: questionText,
+        options: denseOptions,
+        answerIndex,
+        marks,
+        answerSource,
+        isValid: errors.length === 0,
+        errors,
+      };
+      all.push(item);
+      if (item.isValid) valid.push(item);
+      else invalid.push(item);
     });
 
-    return parsed;
+    return { valid, invalid, all };
+  }
+
+  function parseBulkQuestions(rawText) {
+    return parseBulkQuestionsWithReport(rawText).valid;
   }
 
   function registerPwa() {
@@ -390,6 +659,7 @@
     showModal,
     generateQrSvg,
     parseBulkQuestions,
+    parseBulkQuestionsWithReport,
     registerPwa,
     hashPassword,
     verifyPassword,
