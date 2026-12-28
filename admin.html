@@ -608,6 +608,7 @@
         if (syncAuthGate()) refreshAdminCloud();
       });
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+      let pendingAll = [];
       let pendingParsed = [];
       let pendingInvalid = [];
 
@@ -1295,49 +1296,115 @@
         }));
       }
 
-      // Smart Bulk Paste (strict parsing, shows ALL options & validates correct answer before saving)
-      function runParse() {
-        const raw = document.getElementById('bulk-paste-input').value;
-        const report = ui.parseBulkQuestionsWithReport(raw);
-        pendingParsed = report.valid;
-        pendingInvalid = report.invalid;
-        const total = report.all.length;
+      // Smart Bulk Paste (strict parsing + interactive correct-option selection in preview!)
+      function validateParsedItem(q) {
+        const errs = [];
+        if (!q.text || !String(q.text).trim()) errs.push('Missing question text.');
+        const opts = Array.isArray(q.options) ? q.options : [];
+        const nonEmptyCount = opts.filter((o) => String(o || '').trim() !== '').length;
+        if (nonEmptyCount < 2) errs.push(`At least 2 options are required (detected ${nonEmptyCount}).`);
+        const missingLabels = opts.map((v, i) => (!String(v || '').trim() ? (letters[i] || (i + 1)) : null)).filter(Boolean);
+        if (missingLabels.length) errs.push(`Missing option text for: ${missingLabels.join(', ')}.`);
+        if (q.answerIndex < 0 || q.answerIndex >= opts.length || !String(opts[q.answerIndex] || '').trim()) {
+          errs.push('Click an option above to mark the correct answer.');
+        }
+        q.errors = errs;
+        q.isValid = errs.length === 0;
+      }
+
+      function renderParsedPreview() {
+        pendingParsed = pendingAll.filter((q) => q.isValid);
+        pendingInvalid = pendingAll.filter((q) => !q.isValid);
+        const total = pendingAll.length;
         document.getElementById('detected-title').textContent = pendingInvalid.length
-          ? `Detected Questions (${pendingParsed.length} valid, ${pendingInvalid.length} invalid)`
+          ? `Detected Questions (${pendingParsed.length} valid, ${pendingInvalid.length} need answer)`
           : `Detected Questions (${pendingParsed.length})`;
 
+        const box = document.getElementById('parsed-preview');
         if (!total) {
-          document.getElementById('parsed-preview').innerHTML =
-            `<p class="text-body-sm text-warning">No questions detected. Format each question with A)–D) options and an explicit Answer line (e.g. Answer: B) or mark the correct option with *.</p>`;
+          box.innerHTML =
+            `<p class="text-body-sm text-warning">No questions detected. Paste questions with A)–D) options and click Parse &amp; Preview (you can click any option here to mark the correct answer).</p>`;
           return;
         }
 
-        document.getElementById('parsed-preview').innerHTML = report.all.map((q, i) => {
+        box.innerHTML = pendingAll.map((q, i) => {
           const borderCls = q.isValid
             ? 'border-light-outline-variant dark:border-dark-outline-variant'
             : 'border-danger bg-danger/10';
           const optsHtml = q.options.map((opt, oi) => {
-            const isCorrect = q.isValid && oi === q.answerIndex;
-            return `<li class="${isCorrect ? 'text-success font-semibold' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'}">${letters[oi] || (oi + 1)}) ${opt ? ui.escapeHtml(opt) : '<em class="text-danger">(missing)</em>'}${isCorrect ? ' ✓' : ''}</li>`;
+            const hasText = Boolean(opt && String(opt).trim());
+            const isSelected = oi === q.answerIndex && hasText;
+            const btnCls = isSelected
+              ? 'border-2 border-success bg-success/15 text-success font-semibold'
+              : hasText
+                ? 'border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-success cursor-pointer'
+                : 'border border-danger/50 bg-danger/10 text-danger cursor-not-allowed';
+            return `
+              <button type="button" data-bp-q="${i}" data-bp-opt="${oi}" ${hasText ? '' : 'disabled'}
+                aria-pressed="${isSelected ? 'true' : 'false'}"
+                class="w-full text-left px-3 py-1.5 rounded-sm text-body-sm flex items-center justify-between gap-2 transition-colors ${btnCls}">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="font-mono font-semibold shrink-0">${letters[oi] || (oi + 1)})</span>
+                  <span class="truncate">${hasText ? ui.escapeHtml(opt) : '<em>(missing)</em>'}</span>
+                </span>
+                <span class="shrink-0 font-label text-label-sm">${isSelected ? '✓ Correct' : hasText ? 'Mark' : ''}</span>
+              </button>
+            `;
           }).join('');
           const statusHtml = q.isValid
-            ? `<span class="font-body text-body-sm text-success">Correct: ${letters[q.answerIndex]}) ${ui.escapeHtml(q.options[q.answerIndex])} · ${q.marks} Marks</span>`
+            ? `<span class="font-body text-body-sm text-success">✓ Marked Correct: ${letters[q.answerIndex]}) ${ui.escapeHtml(q.options[q.answerIndex])} · ${q.marks} Marks <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">(tap another option to change)</span></span>`
             : `<div class="font-body text-body-sm text-danger">${q.errors.map((err) => ui.escapeHtml(err)).join(' ')}</div>`;
           return `
-            <article class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border ${borderCls} flex flex-col gap-1.5">
-              <span class="font-label text-label-lg">Q${i + 1}. ${ui.escapeHtml(q.text || '(Missing question text)')}</span>
-              <ul class="pl-4 text-body-sm flex flex-col gap-0.5">${optsHtml}</ul>
+            <article class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border ${borderCls} flex flex-col gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-lg">Q${i + 1}. ${ui.escapeHtml(q.text || '(Missing question text)')}</span>
+                <button type="button" data-bp-del="${i}" aria-label="Remove pasted question ${i + 1}" class="shrink-0 text-light-on-surface-variant hover:text-danger px-1">
+                  <span class="material-symbols-outlined text-title-md">close</span>
+                </button>
+              </div>
+              <div class="flex flex-col gap-1.5">${optsHtml}</div>
               ${statusHtml}
             </article>
           `;
         }).join('');
+
+        // Interactive click-to-mark correct option
+        box.querySelectorAll('[data-bp-opt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.getAttribute('data-bp-q'));
+            const oi = Number(btn.getAttribute('data-bp-opt'));
+            const item = pendingAll[qi];
+            if (!item || !item.options[oi]) return;
+            item.answerIndex = oi;
+            item.answerSource = `${letters[oi] || (oi + 1)} (selected)`;
+            validateParsedItem(item);
+            renderParsedPreview();
+            ui.toast(`Q${qi + 1}: Marked option ${letters[oi] || (oi + 1)} as correct.`, 'success');
+          });
+        });
+
+        // Remove individual pasted question from preview
+        box.querySelectorAll('[data-bp-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.getAttribute('data-bp-del'));
+            pendingAll.splice(qi, 1);
+            renderParsedPreview();
+          });
+        });
+      }
+
+      function runParse() {
+        const raw = document.getElementById('bulk-paste-input').value;
+        const report = ui.parseBulkQuestionsWithReport(raw);
+        pendingAll = report.all;
+        renderParsedPreview();
       }
       document.getElementById('parse-btn').addEventListener('click', () => {
         runParse();
         if (pendingInvalid.length) {
-          ui.toast(`${pendingParsed.length} valid, ${pendingInvalid.length} question(s) need attention before saving.`, 'warning');
+          ui.toast(`${pendingParsed.length} valid, ${pendingInvalid.length} question(s) — click an option to mark the correct answer.`, 'warning');
         } else {
-          ui.toast(`Parsed ${pendingParsed.length} valid question(s)!`, pendingParsed.length ? 'success' : 'warning');
+          ui.toast(`Parsed ${pendingParsed.length} valid question(s)! Click any option to change the answer.`, pendingParsed.length ? 'success' : 'warning');
         }
       });
       document.getElementById('clear-all-q-btn').addEventListener('click', () => {
@@ -1393,6 +1460,7 @@
         });
         const count = cleaned.length;
         if (!await syncQuizToCloud(quizId)) { await refreshAdminCloud(); return; }
+        pendingAll = [];
         pendingParsed = [];
         pendingInvalid = [];
         document.getElementById('bulk-paste-input').value = '';
