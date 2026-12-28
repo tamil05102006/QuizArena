@@ -301,6 +301,80 @@
     return check === storedHash;
   }
 
+  function applyWebsiteBranding(branding) {
+    try {
+      const b = branding || (window.QuizArenaStore && window.QuizArenaStore.getState().branding) || {};
+      const logoUrl = (b.siteLogoUrl || '').trim();
+      const siteName = (b.siteName || 'QuizArena').trim() || 'QuizArena';
+
+      document.querySelectorAll('a[href="./index.html"] > div:first-child, [data-brand-logo]').forEach((box) => {
+        if (!box.dataset.defaultIconHtml) {
+          box.dataset.defaultIconHtml = box.innerHTML;
+        }
+        if (logoUrl) {
+          box.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(siteName)}" class="w-full h-full object-cover rounded-md">`;
+          box.classList.add('overflow-hidden');
+        } else {
+          box.innerHTML = box.dataset.defaultIconHtml;
+          box.classList.remove('overflow-hidden');
+        }
+      });
+
+      document.querySelectorAll('a[href="./index.html"] span.font-headline, [data-brand-name]').forEach((el) => {
+        if (el.textContent.trim() === 'QuizArena' || el.dataset.brandApplied === '1') {
+          el.textContent = siteName;
+          el.dataset.brandApplied = '1';
+        }
+      });
+
+      if (logoUrl) {
+        let link = document.querySelector('link[rel="icon"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'icon';
+          document.head.appendChild(link);
+        }
+        link.href = logoUrl;
+      }
+    } catch {}
+  }
+
+  function compressImageToDataUrl(file, maxDim = 256, mime = 'image/png') {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read file.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file.'));
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(canvas.toDataURL(mime, 0.88));
+          } catch {
+            resolve(reader.result);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function isAdminRestricted(admin) {
+    if (!admin) return true;
+    if (admin.isRestricted === true) return true;
+    if (admin.status === 'Expired' || admin.status === 'Suspended' || admin.status === 'Blocked') return true;
+    if (Number(admin.daysLeft) <= 0) return true;
+    return false;
+  }
+
   window.QuizArenaUI = {
     escapeHtml,
     formatDuration,
@@ -308,6 +382,9 @@
     formatDate,
     applyTheme,
     initThemeToggle,
+    applyWebsiteBranding,
+    compressImageToDataUrl,
+    isAdminRestricted,
     toast,
     downloadCsv,
     showModal,
@@ -320,6 +397,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
+    applyWebsiteBranding();
     registerPwa();
   });
 })();

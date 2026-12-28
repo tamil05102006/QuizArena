@@ -1,7 +1,7 @@
 /**
  * QuizArena Live Supabase API Client
- * Wraps Supabase Auth, REST tables (RLS-enforced), Storage buckets, and RPCs.
- * Falls back cleanly to demo mode when signed out or offline.
+ * Cross-network cloud sync, server-verified Owner & Admin sessions, branding,
+ * trial expiry enforcement, and Realtime auto-updates across ALL portals.
  */
 (function () {
   function getClient() {
@@ -10,17 +10,39 @@
       : null;
   }
 
+  async function callRpc(name, params) {
+    const sb = getClient();
+    if (!sb) return { ok: false, offline: true, error: 'Cannot reach Supabase server. Check your internet connection.' };
+    try {
+      const { data, error } = await sb.rpc(name, params || {});
+      if (error) return { ok: false, error: error.message };
+      return data || { ok: false, error: 'Unexpected empty response.' };
+    } catch (err) {
+      return { ok: false, offline: true, error: (err && err.message) || 'Network error.' };
+    }
+  }
+
   function renderStatusBadge(containerSelector) {
     const target = document.querySelector(containerSelector);
-    if (!target) return;
+    if (!target || document.getElementById('qa-backend-badge')) return;
     const sb = getClient();
     const badge = document.createElement('span');
     badge.id = 'qa-backend-badge';
     badge.className = 'no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm font-label border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container whitespace-nowrap';
-    badge.innerHTML = `<span class="w-2 h-2 rounded-full ${sb ? 'bg-success' : 'bg-warning'}"></span><span>${sb ? 'Supabase Live' : 'Demo Store'}</span>`;
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full ${sb ? 'bg-success' : 'bg-warning'}"></span><span>${sb ? 'Live Sync' : 'Offline'}</span>`;
     target.prepend(badge);
   }
 
+  function setSyncDotState(live) {
+    const badge = document.getElementById('qa-backend-badge');
+    if (!badge) return;
+    const dot = badge.querySelector('span:first-child');
+    const txt = badge.querySelector('span:last-child');
+    if (dot) dot.className = `w-2 h-2 rounded-full ${live ? 'bg-success qa-live-dot' : 'bg-warning'}`;
+    if (txt) txt.textContent = live ? 'Live Sync' : 'Syncing...';
+  }
+
+  // Legacy Auth helpers kept for backward compatibility
   async function getSession() {
     const sb = getClient();
     if (!sb) return null;
@@ -28,129 +50,31 @@
     if (error) return null;
     return data.session || null;
   }
-
   async function signUpAdmin({ fullName, username, institution, email, phone, password }) {
     const sb = getClient();
     if (!sb) return { ok: false, offline: true, error: 'Supabase SDK unavailable' };
-    const { data, error } = await sb.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName } },
-    });
+    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
     if (error) return { ok: false, error: error.message };
-    if (data.session) {
-      const rpc = await sb.rpc('provision_admin_trial', {
-        p_full_name: fullName,
-        p_username: username,
-        p_institution: institution,
-        p_phone: phone,
-      });
-      if (rpc.error) return { ok: false, error: rpc.error.message };
-      return { ok: true, user: data.user, trial: rpc.data, needsEmailConfirm: false };
-    }
-    return {
-      ok: true,
-      user: data.user,
-      needsEmailConfirm: true,
-      message: 'Check your email to confirm your account, then sign in to activate your free trial.',
-    };
+    return { ok: true, user: data.user, needsEmailConfirm: !data.session };
   }
-
   async function signIn(email, password) {
     const sb = getClient();
     if (!sb) return { ok: false, offline: true, error: 'Supabase SDK unavailable' };
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) return { ok: false, error: error.message };
-    // Ensure trial row exists on first login after email verification
-    const meta = data.user.user_metadata || {};
-    const checkAdmin = await sb.from('admins').select('id, tenant_id, full_name, institution, status').eq('id', data.user.id).maybeSingle();
-    if (!checkAdmin.data && meta.full_name) {
-      await sb.rpc('provision_admin_trial', {
-        p_full_name: meta.full_name,
-        p_username: email.split('@')[0].replace(/[^a-zA-Z0-9_.-]/g, '_') + '_' + data.user.id.slice(0, 4),
-        p_institution: '',
-        p_phone: 'pending-' + data.user.id.slice(0, 8),
-      });
-    }
     return { ok: true, session: data.session, user: data.user };
   }
-
   async function signOut() {
     const sb = getClient();
     if (!sb) return;
-    await sb.auth.signOut();
+    await sb.auth.signOut().catch(() => {});
   }
-
   async function resetPassword(email) {
     const sb = getClient();
     if (!sb) return { ok: false, offline: true, error: 'Supabase SDK unavailable' };
     const { error } = await sb.auth.resetPasswordForEmail(email);
-    if (error) return { ok: false, error: error.message };
-    return { ok: true };
+    return error ? { ok: false, error: error.message } : { ok: true };
   }
-
-  // Public RPCs (work even without signing in!)
-  async function validateQuizPin(pin) {
-    const sb = getClient();
-    if (!sb) return null;
-    const { data, error } = await sb.rpc('validate_quiz_pin', { p_pin: pin });
-    if (error) return { ok: false, error: error.message };
-    return data;
-  }
-
-  async function submitQuizAttempt(payload) {
-    const sb = getClient();
-    if (!sb) return null;
-    const { data, error } = await sb.rpc('submit_quiz_attempt', payload);
-    if (error) return { ok: false, error: error.message };
-    return data;
-  }
-
-  async function submitFeedbackResponse(payload) {
-    const sb = getClient();
-    if (!sb) return null;
-    const { data, error } = await sb.rpc('submit_feedback_response', payload);
-    if (error) return { ok: false, error: error.message };
-    return data;
-  }
-
-  async function verifyCertificate(code) {
-    const sb = getClient();
-    if (!sb) return null;
-    const { data, error } = await sb.rpc('verify_certificate', { p_code: code });
-    if (error) return { found: false, error: error.message };
-    return data;
-  }
-
-  async function fetchPublicPlans() {
-    const sb = getClient();
-    if (!sb) return null;
-    const { data, error } = await sb.from('subscription_plans').select('*').eq('is_active', true).order('price_amount');
-    if (error) return null;
-    return data;
-  }
-
-  async function fetchPlatformSettings() {
-    const sb = getClient();
-    if (!sb) return null;
-    const { data, error } = await sb.from('platform_settings').select('*').eq('id', 1).maybeSingle();
-    if (error) return null;
-    return data;
-  }
-
-  // Owner RPC
-  async function approvePayment(paymentId, approve, note = '') {
-    const sb = getClient();
-    if (!sb) return { ok: false, error: 'Supabase SDK unavailable' };
-    const { data, error } = await sb.rpc('approve_payment_request', {
-      p_payment_id: paymentId,
-      p_approve: approve,
-      p_note: note,
-    });
-    if (error) return { ok: false, error: error.message };
-    return data;
-  }
-
   async function checkIsOwner() {
     const sb = getClient();
     if (!sb) return false;
@@ -160,76 +84,216 @@
     return Boolean(data);
   }
 
-  async function verifyOwnerLogin(username, password) {
-    const sb = getClient();
-    if (!sb) return { ok: false, offline: true, error: 'Cannot reach authentication server. Please check your connection.' };
-    const { data, error } = await sb.rpc('verify_owner_login', {
-      p_username: username,
-      p_password: password,
-    });
-    if (error) return { ok: false, error: error.message };
-    return data || { ok: false, error: 'Invalid owner username or password.' };
-  }
+  // ------------------------------------------------------------------
+  // Owner Server-Side RPCs (protected by owner_sessions token)
+  // ------------------------------------------------------------------
+  const verifyOwnerLogin = (username, password) => callRpc('verify_owner_login', { p_username: username, p_password: password });
+  const ownerLogout = (token) => callRpc('owner_logout', { p_token: token });
+  const ownerGetDashboard = (token) => callRpc('owner_get_dashboard', { p_token: token });
+  const ownerUpdateBranding = (token, siteName, siteLogoUrl) => callRpc('owner_update_branding', { p_token: token, p_site_name: siteName, p_site_logo_url: siteLogoUrl });
+  const ownerUpdateTrialSettings = (token, s) => callRpc('owner_update_trial_settings', {
+    p_token: token, p_enabled: s.enabled, p_days: s.durationDays, p_quizzes: s.maxQuizzes,
+    p_participants: s.maxParticipants, p_email_limit: s.emailLimit, p_phone_limit: s.phoneLimit,
+  });
+  const ownerUpdateUpiSettings = (token, upiId, phone, qrUrl) => callRpc('owner_update_upi_settings', {
+    p_token: token, p_upi_id: upiId, p_upi_phone: phone, p_upi_qr_url: qrUrl === undefined ? null : qrUrl,
+  });
+  const ownerCreatePlan = (token, p) => callRpc('owner_create_plan', {
+    p_token: token, p_name: p.name, p_price: p.price, p_days: p.durationDays, p_features: p.features,
+  });
+  const ownerTogglePlan = (token, planId) => callRpc('owner_toggle_plan', { p_token: token, p_plan_id: planId });
+  const ownerCreateTrialAdmin = (token, a) => callRpc('owner_create_trial_admin', {
+    p_token: token, p_username: a.username, p_password: a.password, p_phone: a.phone,
+    p_name: a.name, p_institution: a.institution, p_days: a.days,
+  });
+  const ownerManageAdmin = (token, adminId, action, days) => callRpc('owner_manage_admin', {
+    p_token: token, p_admin_id: adminId, p_action: action, p_days: days || 30,
+  });
+  const ownerDecidePayment = (token, paymentId, approve) => callRpc('owner_decide_payment', {
+    p_token: token, p_payment_id: paymentId, p_approve: Boolean(approve),
+  });
 
-  // Tenant-isolated Admin Storage helper
+  // ------------------------------------------------------------------
+  // Admin Server-Side RPCs (bcrypt + token + trial lock + tenant isolation)
+  // ------------------------------------------------------------------
+  const cloudAdminRegister = (a) => callRpc('cloud_admin_register', {
+    p_username: a.username, p_phone: a.phone, p_password: a.password,
+    p_name: a.name || a.username, p_institution: a.institution || 'QuizArena',
+  });
+  const cloudAdminLogin = (username, password) => callRpc('cloud_admin_login', { p_username: username, p_password: password });
+  const cloudAdminLogout = (token) => callRpc('cloud_admin_logout', { p_token: token });
+  const cloudAdminSync = (token) => callRpc('cloud_admin_sync', { p_token: token });
+  const cloudAdminSaveQuiz = (token, quiz) => callRpc('cloud_admin_save_quiz', { p_token: token, p_quiz: quiz });
+  const cloudAdminDeleteQuiz = (token, quizId) => callRpc('cloud_admin_delete_quiz', { p_token: token, p_quiz_id: quizId });
+  const cloudAdminSubmitPayment = (token, p) => callRpc('cloud_admin_submit_payment', {
+    p_token: token, p_plan_name: p.planName, p_amount: p.amount, p_txn_id: p.txnId, p_proof: p.proof || 'Submitted via Admin Portal',
+  });
+  const cloudAdminUpdateProfile = (token, p) => callRpc('cloud_admin_update_profile', {
+    p_token: token, p_name: p.name, p_institution: p.institution, p_phone: p.phone,
+  });
+  const cloudAdminSaveCertTemplate = (token, template) => callRpc('cloud_admin_save_cert_template', {
+    p_token: token, p_template: template,
+  });
+
+  // ------------------------------------------------------------------
+  // Public / Participant RPCs (cross-network, zero private data leaked)
+  // ------------------------------------------------------------------
+  const publicGetPortalSnapshot = () => callRpc('public_get_portal_snapshot', {});
+  const publicLookupQuizByPin = (pin) => callRpc('public_lookup_quiz_by_pin', { p_pin: pin });
+  const publicSubmitCloudAttempt = (quizId, participant, certificate, feedback) => callRpc('public_submit_cloud_attempt', {
+    p_quiz_id: quizId, p_participant: participant, p_certificate: certificate || null, p_feedback: feedback || null,
+  });
+  const publicVerifyCloudCert = (code) => callRpc('public_verify_cloud_cert', { p_code: code });
+  const publicGetLeaderboard = (quizId) => callRpc('public_get_leaderboard', { p_quiz_id: quizId || null });
+
+  // Backward-compatible aliases
+  const validateQuizPin = (pin) => publicLookupQuizByPin(pin);
+  const submitQuizAttempt = (payload) => callRpc('submit_quiz_attempt', payload);
+  const submitFeedbackResponse = (payload) => callRpc('submit_feedback_response', payload);
+  const verifyCertificate = async (code) => {
+    const cloud = await publicVerifyCloudCert(code);
+    if (cloud && cloud.found) return cloud;
+    return callRpc('verify_certificate', { p_code: code });
+  };
+  const fetchPublicPlans = async () => {
+    const sb = getClient();
+    if (!sb) return null;
+    const { data } = await sb.from('subscription_plans').select('*').eq('is_active', true).order('price_amount');
+    return data || null;
+  };
+  const fetchPlatformSettings = async () => {
+    const sb = getClient();
+    if (!sb) return null;
+    const { data } = await sb.from('platform_settings').select('*').eq('id', 1).maybeSingle();
+    return data || null;
+  };
+  const approvePayment = (paymentId, approve, note = '') => callRpc('approve_payment_request', {
+    p_payment_id: paymentId, p_approve: approve, p_note: note,
+  });
   async function uploadTenantFile(bucket, tenantId, file) {
     const sb = getClient();
     if (!sb) return { ok: false, error: 'Supabase SDK unavailable' };
-    const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const path = `${tenantId}/${safeName}`;
+    const path = `${tenantId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
     const { error } = await sb.storage.from(bucket).upload(path, file, { upsert: true });
-    if (error) return { ok: false, error: error.message };
-    return { ok: true, path };
+    return error ? { ok: false, error: error.message } : { ok: true, path };
   }
 
-  // Load live backend catalog / status safely without wiping demo preview
+  // Hydrate public branding, settings, plans, and published quizzes into local cache
   async function syncCatalogIntoLocalCache() {
     try {
-      const plans = await fetchPublicPlans();
-      const settings = await fetchPlatformSettings();
-      if ((plans && plans.length) || settings) {
-        window.QuizArenaStore.update((s) => {
-          if (plans && plans.length) {
-            s.plans = plans.map((p) => ({
-              id: p.id,
-              name: p.name,
-              cycle: p.billing_cycle,
-              durationDays: p.duration_days,
-              price: Number(p.price_amount),
-              maxQuizzes: p.max_quizzes,
-              maxParticipants: p.max_participants,
-              features: Array.isArray(p.features) ? p.features.join(' · ') : String(p.features || ''),
-              active: p.is_active,
-              featured: p.is_featured,
-            }));
-          }
-          if (settings) {
-            s.trialSettings = {
-              enabled: settings.free_trial_enabled,
-              durationDays: settings.free_trial_days,
-              maxQuizzes: settings.free_quiz_limit,
-              maxParticipants: settings.free_max_participants,
-              emailLimit: settings.email_reg_limit,
-              phoneLimit: settings.phone_reg_limit,
-            };
-            if (settings.upi_id) s.upiSettings.upiId = settings.upi_id;
-            if (settings.upi_phone) s.upiSettings.phone = settings.upi_phone;
-          }
-        });
+      const snap = await publicGetPortalSnapshot();
+      if (!snap || !snap.ok) return null;
+      window.QuizArenaStore.update((s) => {
+        if (snap.branding) s.branding = snap.branding;
+        if (snap.plans) s.plans = snap.plans;
+        if (snap.trialSettings) {
+          s.trialSettings = Object.assign(s.trialSettings || {}, snap.trialSettings);
+        }
+        if (snap.upiSettings) {
+          s.upiSettings = Object.assign(s.upiSettings || {}, snap.upiSettings);
+        }
+        if (snap.counts) s.liveCounts = snap.counts;
+        if (snap.publishedQuizzes) s.publicQuizzes = snap.publishedQuizzes;
+      });
+      if (window.QuizArenaUI && typeof window.QuizArenaUI.applyWebsiteBranding === 'function') {
+        window.QuizArenaUI.applyWebsiteBranding(snap.branding);
       }
+      setSyncDotState(true);
+      return snap;
     } catch {
-      // Keep local preview working cleanly if network is unreachable
+      return null;
     }
+  }
+
+  // Real-time cross-network subscription (Supabase Realtime + gentle 15s fallback poll + tab focus refresh)
+  let _lastSeenVersion = null;
+  function subscribeCloudUpdates(onChange) {
+    const sb = getClient();
+    if (!sb || typeof onChange !== 'function') return () => {};
+    let stopped = false;
+    let debounceTimer = null;
+
+    const trigger = (scope) => {
+      if (stopped) return;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (!stopped) onChange(scope || 'realtime');
+      }, 250);
+    };
+
+    const channel = sb
+      .channel('qa-cloud-sync-' + Math.random().toString(36).slice(2, 8))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cloud_state_meta' }, (payload) => {
+        const nextVer = payload && payload.new && payload.new.version;
+        if (nextVer) _lastSeenVersion = nextVer;
+        trigger((payload && payload.new && payload.new.last_scope) || 'meta');
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'platform_settings' }, () => trigger('settings'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'subscription_plans' }, () => trigger('plans'))
+      .subscribe();
+
+    const pollVersion = async () => {
+      if (stopped || document.hidden) return;
+      try {
+        const { data } = await sb.from('cloud_state_meta').select('version, last_scope').eq('id', 1).maybeSingle();
+        if (data && data.version !== undefined) {
+          if (_lastSeenVersion !== null && data.version !== _lastSeenVersion) {
+            _lastSeenVersion = data.version;
+            trigger(data.last_scope || 'poll');
+          } else {
+            _lastSeenVersion = data.version;
+          }
+        }
+      } catch {}
+    };
+    const interval = setInterval(pollVersion, 12000);
+    const onVisible = () => { if (!document.hidden) pollVersion(); };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      stopped = true;
+      clearTimeout(debounceTimer);
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+      try { sb.removeChannel(channel); } catch {}
+    };
   }
 
   window.QuizArenaAPI = {
     getClient,
     renderStatusBadge,
+    setSyncDotState,
     getSession,
     signUpAdmin,
     signIn,
     signOut,
     resetPassword,
+    checkIsOwner,
+    verifyOwnerLogin,
+    ownerLogout,
+    ownerGetDashboard,
+    ownerUpdateBranding,
+    ownerUpdateTrialSettings,
+    ownerUpdateUpiSettings,
+    ownerCreatePlan,
+    ownerTogglePlan,
+    ownerCreateTrialAdmin,
+    ownerManageAdmin,
+    ownerDecidePayment,
+    cloudAdminRegister,
+    cloudAdminLogin,
+    cloudAdminLogout,
+    cloudAdminSync,
+    cloudAdminSaveQuiz,
+    cloudAdminDeleteQuiz,
+    cloudAdminSubmitPayment,
+    cloudAdminUpdateProfile,
+    cloudAdminSaveCertTemplate,
+    publicGetPortalSnapshot,
+    publicLookupQuizByPin,
+    publicSubmitCloudAttempt,
+    publicVerifyCloudCert,
+    publicGetLeaderboard,
     validateQuizPin,
     submitQuizAttempt,
     submitFeedbackResponse,
@@ -237,9 +301,17 @@
     fetchPublicPlans,
     fetchPlatformSettings,
     approvePayment,
-    checkIsOwner,
-    verifyOwnerLogin,
     uploadTenantFile,
     syncCatalogIntoLocalCache,
+    subscribeCloudUpdates,
   };
+
+  // Auto-apply branding updates on public pages right away
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      syncCatalogIntoLocalCache();
+    });
+  } else {
+    syncCatalogIntoLocalCache();
+  }
 })();

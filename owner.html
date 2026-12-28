@@ -73,6 +73,9 @@
           <button type="button" data-tab="overview" class="owner-nav-btn flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md whitespace-nowrap">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Overview</span>
           </button>
+          <button type="button" data-tab="branding" class="owner-nav-btn flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">image</span><span>Website Logo</span>
+          </button>
           <button type="button" data-tab="admins" class="owner-nav-btn flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md whitespace-nowrap">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span><span>Admin Management</span>
           </button>
@@ -290,6 +293,52 @@
           </div>
         </section>
 
+        <!-- TAB: WEBSITE LOGO & BRANDING (Updates ALL portals across ALL networks) -->
+        <section id="tab-branding" class="owner-tab grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg" hidden>
+          <form id="branding-form" class="lg:col-span-7 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-sm">Website Logo &amp; Brand Name</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Changes save to the cloud and automatically update across Home, Owner, Admin, Participant, Leaderboard, Certificate Verify, and Mobile PWA on every device &amp; network.</p>
+            </div>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md">Website Name</span>
+              <input id="brand-name-input" type="text" maxlength="40" value="QuizArena" placeholder="QuizArena" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            </label>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <label class="cursor-pointer inline-flex items-center gap-2 px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload</span>
+                <span>Upload Logo Image</span>
+                <input id="brand-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
+              </label>
+              <button id="brand-logo-reset-btn" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:border-danger">Reset Default Icon</button>
+            </div>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Or Paste Logo Image URL (optional)</span>
+              <input id="brand-logo-url-input" type="url" placeholder="https://example.com/logo.png" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-body-sm">
+            </label>
+            <div class="flex justify-end">
+              <button id="brand-save-btn" type="submit" class="px-gutter-lg py-gutter-sm rounded-md bg-accent text-[#003640] font-label text-label-lg hover:opacity-90">Save Logo to All Portals</button>
+            </div>
+          </form>
+
+          <div class="lg:col-span-5 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg">Live Header Preview</h2>
+            <div class="p-gutter-md rounded-md bg-[#0B1021] border border-white/15 flex items-center gap-3">
+              <div id="brand-prev-dark" class="w-10 h-10 rounded-md bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center overflow-hidden shrink-0">
+                <span class="material-symbols-outlined filled text-title-lg" aria-hidden="true">emoji_events</span>
+              </div>
+              <span id="brand-prev-name-dark" class="font-headline text-title-md text-white">QuizArena</span>
+            </div>
+            <div class="p-gutter-md rounded-md bg-white border border-black/15 flex items-center gap-3">
+              <div id="brand-prev-light" class="w-10 h-10 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center overflow-hidden shrink-0">
+                <span class="material-symbols-outlined filled text-title-lg" aria-hidden="true">emoji_events</span>
+              </div>
+              <span id="brand-prev-name-light" class="font-headline text-title-md text-[#1D1A22]">QuizArena</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Uploaded PNG/JPG/WebP images are automatically optimized (max 256px) so they load fast on mobile &amp; browser tabs (favicon).</p>
+          </div>
+        </section>
+
         <!-- TAB: REVENUE REPORTS -->
         <section id="tab-revenue" class="owner-tab p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md" hidden>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -325,13 +374,20 @@
       const store = window.QuizArenaStore;
       const ui = window.QuizArenaUI;
       const api = window.QuizArenaAPI;
+      const OWNER_SESSION_KEY = 'qa_owner_session_active';
+      const OWNER_TOKEN_KEY = 'qa_owner_session_token';
+      const OWNER_NAME_KEY = 'qa_owner_display_name';
+      let pendingLogoDataUrl = '';
+      let ownerSyncUnsub = null;
+
       api.renderStatusBadge('header > div:last-child');
       api.syncCatalogIntoLocalCache().then(() => {
-        if (syncOwnerGate()) renderAll();
+        if (syncOwnerGate()) refreshOwnerDashboard();
       });
 
       const titles = {
         overview: 'Super Admin Overview',
+        branding: 'Website Logo & Branding',
         admins: 'Admin Management',
         plans: 'Subscription Plans',
         trial: 'Free Trial Settings',
@@ -339,6 +395,67 @@
         revenue: 'Revenue Reports',
         logs: 'Activity Logs',
       };
+
+      function getOwnerToken() {
+        try { return sessionStorage.getItem(OWNER_TOKEN_KEY) || ''; } catch { return ''; }
+      }
+
+      async function handleAuthExpired(res) {
+        if (res && res.authRequired) {
+          setOwnerSessionActive(false);
+          ui.toast(res.error || 'Session expired. Please sign in again.', 'warning');
+          syncOwnerGate();
+          return true;
+        }
+        return false;
+      }
+
+      async function refreshOwnerDashboard() {
+        const token = getOwnerToken();
+        if (!token) return;
+        const res = await api.ownerGetDashboard(token);
+        if (!res || !res.ok) {
+          await handleAuthExpired(res);
+          return;
+        }
+        store.update((s) => {
+          if (res.branding) s.branding = res.branding;
+          if (res.trialSettings) s.trialSettings = res.trialSettings;
+          if (res.upiSettings) s.upiSettings = Object.assign(s.upiSettings || {}, res.upiSettings);
+          if (Array.isArray(res.admins)) s.admins = res.admins;
+          if (Array.isArray(res.payments)) s.payments = res.payments;
+          if (Array.isArray(res.plans)) s.plans = res.plans;
+          if (Array.isArray(res.activityLogs)) s.activityLogs = res.activityLogs;
+        });
+        pendingLogoDataUrl = (res.branding && res.branding.siteLogoUrl) || '';
+        ui.applyWebsiteBranding(res.branding);
+        updateBrandingPreview(
+          (res.branding && res.branding.siteName) || 'QuizArena',
+          pendingLogoDataUrl
+        );
+        document.getElementById('brand-name-input').value = (res.branding && res.branding.siteName) || 'QuizArena';
+        document.getElementById('brand-logo-url-input').value = pendingLogoDataUrl.startsWith('http') ? pendingLogoDataUrl : '';
+        api.setSyncDotState(true);
+        renderAll();
+      }
+
+      function updateBrandingPreview(name, logoUrl) {
+        const safeName = (name || 'QuizArena').trim() || 'QuizArena';
+        document.getElementById('brand-prev-name-dark').textContent = safeName;
+        document.getElementById('brand-prev-name-light').textContent = safeName;
+        const html = logoUrl
+          ? `<img src="${ui.escapeHtml(logoUrl)}" alt="${ui.escapeHtml(safeName)}" class="w-full h-full object-cover">`
+          : `<span class="material-symbols-outlined filled text-title-lg" aria-hidden="true">emoji_events</span>`;
+        document.getElementById('brand-prev-dark').innerHTML = html;
+        document.getElementById('brand-prev-light').innerHTML = html;
+      }
+
+      function startOwnerRealtime() {
+        if (ownerSyncUnsub) return;
+        ownerSyncUnsub = api.subscribeCloudUpdates(() => {
+          if (isOwnerSessionActive()) refreshOwnerDashboard();
+        });
+      }
 
       function switchTab(target) {
         document.querySelectorAll('.owner-tab').forEach((t) => t.setAttribute('hidden', ''));
@@ -436,7 +553,7 @@
               <td class="px-gutter-md py-gutter-sm">
                 <div class="flex items-center gap-gutter-xs">
                   <button type="button" data-adm-view="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">View</button>
-                  <button type="button" data-adm-trial="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-accent/20 text-accent font-label text-label-sm">${a.status === 'Trial' ? 'Remove Trial' : 'Add Trial'}</button>
+                  <button type="button" data-adm-trial="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-accent/20 text-accent font-label text-label-sm">${a.status === 'Trial' ? 'Stop Trial' : 'Add Trial'}</button>
                   <button type="button" data-adm-extend="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary font-label text-label-sm text-light-on-primary dark:text-dark-on-primary">+30d</button>
                   <button type="button" data-adm-expire="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-warning/20 text-light-on-surface dark:text-warning font-label text-label-sm">Expire</button>
                   <button type="button" data-adm-toggle="${ui.escapeHtml(a.id)}" class="px-gutter-sm py-gutter-xs rounded-sm ${a.status === 'Suspended' ? 'bg-success text-white' : 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'} font-label text-label-sm">${a.status === 'Suspended' ? 'Activate' : 'Suspend'}</button>
@@ -463,70 +580,40 @@
             </div>
           `);
         }));
-        document.querySelectorAll('[data-adm-trial]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-adm-trial]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-adm-trial');
-          let msg = '';
-          store.update((st) => {
-            const adm = st.admins.find((x) => x.id === id);
-            if (!adm) return;
-            if (adm.status === 'Trial') {
-              adm.status = 'Expired';
-              adm.daysLeft = 0;
-              adm.expiryDate = new Date().toISOString().slice(0, 10);
-              msg = `Removed free trial for @${adm.username} (data preserved).`;
-            } else {
-              const days = Number(st.trialSettings.durationDays || 14);
-              const exp = new Date();
-              exp.setDate(exp.getDate() + days);
-              adm.status = 'Trial';
-              adm.plan = 'Free Trial';
-              adm.daysLeft = days;
-              adm.expiryDate = exp.toISOString().slice(0, 10);
-              msg = `Granted ${days}-day free trial to @${adm.username}!`;
-            }
-          });
-          store.logActivity(getOwnerDisplayName(), 'Owner', msg);
-          renderAll();
-          ui.toast(msg, 'success');
+          const adm = store.getState().admins.find((x) => x.id === id);
+          if (!adm) return;
+          const action = adm.status === 'Trial' ? 'stop_trial' : 'add_trial';
+          const days = Number(store.getState().trialSettings.durationDays || 14);
+          const res = await api.ownerManageAdmin(getOwnerToken(), id, action, days);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to update admin.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast(res.message || 'Admin trial updated across all networks!', 'success');
         }));
-        document.querySelectorAll('[data-adm-expire]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-adm-expire]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-adm-expire');
-          let name = '';
-          store.update((st) => {
-            const adm = st.admins.find((x) => x.id === id);
-            if (!adm) return;
-            name = adm.name;
-            adm.daysLeft = 0;
-            adm.status = 'Expired';
-            adm.expiryDate = new Date().toISOString().slice(0, 10);
-          });
-          store.logActivity(getOwnerDisplayName(), 'Owner', `Expired subscription for ${name}`);
-          renderAll();
-          ui.toast(`Subscription expired for ${name} (data preserved).`, 'warning');
+          const res = await api.ownerManageAdmin(getOwnerToken(), id, 'expire', 0);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to expire admin.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast('Subscription stopped (data preserved). Blocked across all networks.', 'warning');
         }));
-        document.querySelectorAll('[data-adm-extend]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-adm-extend]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-adm-extend');
-          store.update((st) => {
-            const adm = st.admins.find((x) => x.id === id);
-            if (!adm) return;
-            adm.daysLeft += 30;
-            adm.status = 'Active';
-            const d = new Date(adm.expiryDate);
-            d.setDate(d.getDate() + 30);
-            adm.expiryDate = d.toISOString().slice(0, 10);
-          });
-          renderAll();
-          ui.toast('Subscription extended by 30 days!', 'success');
+          const res = await api.ownerManageAdmin(getOwnerToken(), id, 'extend', 30);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to extend admin.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast('Subscription extended by 30 days across all networks!', 'success');
         }));
-        document.querySelectorAll('[data-adm-toggle]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-adm-toggle]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-adm-toggle');
-          store.update((st) => {
-            const adm = st.admins.find((x) => x.id === id);
-            if (!adm) return;
-            adm.status = adm.status === 'Suspended' ? 'Active' : 'Suspended';
-          });
-          renderAll();
-          ui.toast('Admin account status updated.', 'info');
+          const adm = store.getState().admins.find((x) => x.id === id);
+          if (!adm) return;
+          const action = adm.status === 'Suspended' ? 'activate' : 'suspend';
+          const res = await api.ownerManageAdmin(getOwnerToken(), id, action, 30);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to update status.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast(res.message || 'Admin account status updated.', 'info');
         }));
 
         function confirmDeleteAdmin(id) {
@@ -539,17 +626,11 @@
             {
               label: 'Delete Admin',
               variant: 'danger',
-              onClick: () => {
-                store.update((st) => {
-                  st.admins = st.admins.filter((x) => x.id !== id);
-                  if (st.currentAdminId === id || (adm.email && st.currentAdminEmail === adm.email)) {
-                    st.currentAdminId = '';
-                    st.currentAdminEmail = '';
-                  }
-                });
-                store.logActivity(getOwnerDisplayName(), 'Owner', `Deleted admin account @${adm.username}`);
-                renderAll();
-                ui.toast(`Deleted admin @${adm.username}.`, 'info');
+              onClick: async () => {
+                const res = await api.ownerManageAdmin(getOwnerToken(), id, 'delete', 0);
+                if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to delete admin.', 'error'); return; }
+                await refreshOwnerDashboard();
+                ui.toast(`Deleted admin @${adm.username} across all networks.`, 'info');
               },
             },
           ]);
@@ -572,11 +653,12 @@
           </article>
         `).join('');
 
-        document.querySelectorAll('[data-plan-toggle]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-plan-toggle]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-plan-toggle');
-          store.update((st) => { const pl = st.plans.find((x) => x.id === id); if (pl) pl.active = !pl.active; });
-          renderAll();
-          ui.toast('Plan availability updated.', 'info');
+          const res = await api.ownerTogglePlan(getOwnerToken(), id);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to toggle plan.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast('Plan availability updated across all networks.', 'info');
         }));
 
         // Free Trial form
@@ -610,39 +692,20 @@
           confirmDeleteAdmin(b.getAttribute('data-tr-delete'));
         }));
 
-        trialList.querySelectorAll('[data-tr-remove]').forEach((b) => b.addEventListener('click', () => {
+        trialList.querySelectorAll('[data-tr-remove]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-tr-remove');
-          let uname = '';
-          store.update((st) => {
-            const adm = st.admins.find((x) => x.id === id);
-            if (!adm) return;
-            uname = adm.username;
-            adm.status = 'Expired';
-            adm.daysLeft = 0;
-            adm.expiryDate = new Date().toISOString().slice(0, 10);
-          });
-          store.logActivity(getOwnerDisplayName(), 'Owner', `Removed free trial for @${uname}`);
-          renderAll();
-          ui.toast(`Free trial removed for @${uname}.`, 'warning');
+          const res = await api.ownerManageAdmin(getOwnerToken(), id, 'stop_trial', 0);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to stop trial.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast('Free trial stopped! Admin access locked across all networks.', 'warning');
         }));
-        trialList.querySelectorAll('[data-tr-add]').forEach((b) => b.addEventListener('click', () => {
+        trialList.querySelectorAll('[data-tr-add]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-tr-add');
-          let uname = '';
           const days = Number(store.getState().trialSettings.durationDays || 14);
-          store.update((st) => {
-            const adm = st.admins.find((x) => x.id === id);
-            if (!adm) return;
-            uname = adm.username;
-            const exp = new Date();
-            exp.setDate(exp.getDate() + days);
-            adm.status = 'Trial';
-            adm.plan = 'Free Trial';
-            adm.daysLeft = days;
-            adm.expiryDate = exp.toISOString().slice(0, 10);
-          });
-          store.logActivity(getOwnerDisplayName(), 'Owner', `Granted ${days}-day free trial to @${uname}`);
-          renderAll();
-          ui.toast(`Granted ${days}-day free trial to @${uname}!`, 'success');
+          const res = await api.ownerManageAdmin(getOwnerToken(), id, 'add_trial', days);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to grant trial.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast(`Granted ${days}-day free trial across all networks!`, 'success');
         }));
 
         // UPI Settings
@@ -678,30 +741,18 @@
           </div>
         `).join('') : `<p class="py-6 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No payment requests submitted yet.</p>`;
 
-        document.querySelectorAll('[data-pay-approve]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-pay-approve]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-pay-approve');
-          store.update((st) => {
-            const pay = st.payments.find((x) => x.id === id);
-            if (!pay) return;
-            pay.status = 'Approved';
-            const adm = st.admins.find((a) => a.id === pay.adminId);
-            const plan = st.plans.find((p) => p.name === pay.planName);
-            if (adm) {
-              adm.status = 'Active';
-              adm.plan = pay.planName;
-              adm.daysLeft += plan ? plan.durationDays : 30;
-              const d = new Date();
-              d.setDate(d.getDate() + adm.daysLeft);
-              adm.expiryDate = d.toISOString().slice(0, 10);
-            }
-          });
-          renderAll();
-          ui.toast('Payment approved & admin subscription activated!', 'success');
+          const res = await api.ownerDecidePayment(getOwnerToken(), id, true);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to approve payment.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast('Payment approved! Premium unlocked automatically for admin.', 'success');
         }));
-        document.querySelectorAll('[data-pay-reject]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-pay-reject]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.getAttribute('data-pay-reject');
-          store.update((st) => { const pay = st.payments.find((x) => x.id === id); if (pay) pay.status = 'Rejected'; });
-          renderAll();
+          const res = await api.ownerDecidePayment(getOwnerToken(), id, false);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to reject payment.', 'error'); return; }
+          await refreshOwnerDashboard();
           ui.toast('Payment proof rejected.', 'warning');
         }));
 
@@ -732,57 +783,110 @@
           {
             label: 'Create Plan',
             variant: 'primary',
-            onClick: (root) => {
+            onClick: async (root) => {
               const name = root.querySelector('#np-name').value.trim() || 'Custom Plan';
-              const price = Number(root.querySelector('#np-price').value) || 49;
+              const price = Number(root.querySelector('#np-price').value) || 499;
               const days = Number(root.querySelector('#np-days').value) || 30;
               const features = root.querySelector('#np-feat').value.trim();
-              store.update((st) => {
-                st.plans.push({ id: 'plan-' + Date.now(), name, cycle: 'Custom', durationDays: days, price, maxQuizzes: 25, maxParticipants: 2000, features, active: true, featured: false });
-              });
-              renderAll();
-              ui.toast(`Plan "${name}" created!`, 'success');
+              const res = await api.ownerCreatePlan(getOwnerToken(), { name, price, durationDays: days, features });
+              if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to create plan.', 'error'); return; }
+              await refreshOwnerDashboard();
+              ui.toast(`Plan "${name}" created & synced to all portals!`, 'success');
             },
           },
         ]);
       });
 
-      document.getElementById('trial-form').addEventListener('submit', (e) => {
+      document.getElementById('trial-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        store.update((st) => {
-          st.trialSettings = {
-            enabled: document.getElementById('ts-enabled').checked,
-            durationDays: Number(document.getElementById('ts-days').value) || 14,
-            maxQuizzes: Number(document.getElementById('ts-quizzes').value) || 3,
-            maxParticipants: Number(document.getElementById('ts-participants').value) || 100,
-            emailLimit: Number(document.getElementById('ts-email').value) || 1,
-            phoneLimit: Number(document.getElementById('ts-phone').value) || 1,
-          };
-        });
-        ui.toast('Free trial settings saved & synced to Admin Registration!', 'success');
+        const cfg = {
+          enabled: document.getElementById('ts-enabled').checked,
+          durationDays: Number(document.getElementById('ts-days').value) || 14,
+          maxQuizzes: Number(document.getElementById('ts-quizzes').value) || 3,
+          maxParticipants: Number(document.getElementById('ts-participants').value) || 100,
+          emailLimit: Number(document.getElementById('ts-email').value) || 1,
+          phoneLimit: Number(document.getElementById('ts-phone').value) || 1,
+        };
+        const res = await api.ownerUpdateTrialSettings(getOwnerToken(), cfg);
+        if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to save trial settings.', 'error'); return; }
+        await refreshOwnerDashboard();
+        ui.toast('Free trial settings saved & synced across all networks!', 'success');
       });
 
-      document.getElementById('upi-form').addEventListener('submit', (e) => {
+      document.getElementById('upi-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        store.update((st) => {
-          st.upiSettings.upiId = document.getElementById('upi-id').value.trim();
-          st.upiSettings.phone = document.getElementById('upi-phone').value.trim();
-        });
-        store.logActivity(getOwnerDisplayName(), 'Owner', 'Updated UPI billing ID & phone settings');
-        ui.toast('UPI billing details saved!', 'success');
+        const upiId = document.getElementById('upi-id').value.trim();
+        const phone = document.getElementById('upi-phone').value.trim();
+        const res = await api.ownerUpdateUpiSettings(getOwnerToken(), upiId, phone);
+        if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to save UPI details.', 'error'); return; }
+        await refreshOwnerDashboard();
+        ui.toast('UPI billing details saved & synced across all networks!', 'success');
       });
 
-      document.getElementById('owner-upi-qr-upload').addEventListener('change', (e) => {
+      document.getElementById('owner-upi-qr-upload').addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          store.update((st) => { st.upiSettings.qrImage = reader.result; });
-          store.logActivity(getOwnerDisplayName(), 'Owner', 'Uploaded new UPI payment QR code');
-          renderAll();
-          ui.toast('UPI QR code updated!', 'success');
-        };
-        reader.readAsDataURL(file);
+        try {
+          const qrUrl = await ui.compressImageToDataUrl(file, 420, 'image/jpeg');
+          const res = await api.ownerUpdateUpiSettings(
+            getOwnerToken(),
+            document.getElementById('upi-id').value.trim(),
+            document.getElementById('upi-phone').value.trim(),
+            qrUrl
+          );
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'QR upload failed.', 'error'); return; }
+          await refreshOwnerDashboard();
+          ui.toast('UPI QR code updated across all networks!', 'success');
+        } catch {
+          ui.toast('Could not process QR image.', 'error');
+        }
+      });
+
+      // Website Logo & Branding controls
+      document.getElementById('brand-name-input').addEventListener('input', () => {
+        updateBrandingPreview(document.getElementById('brand-name-input').value, pendingLogoDataUrl);
+      });
+      document.getElementById('brand-logo-url-input').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val) {
+          pendingLogoDataUrl = val;
+          updateBrandingPreview(document.getElementById('brand-name-input').value, pendingLogoDataUrl);
+        }
+      });
+      document.getElementById('brand-logo-file').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          pendingLogoDataUrl = await ui.compressImageToDataUrl(file, 256, 'image/png');
+          document.getElementById('brand-logo-url-input').value = '';
+          updateBrandingPreview(document.getElementById('brand-name-input').value, pendingLogoDataUrl);
+          ui.toast('Logo ready — click "Save Logo to All Portals" to publish!', 'info');
+        } catch {
+          ui.toast('Could not process logo image.', 'error');
+        }
+      });
+      document.getElementById('brand-logo-reset-btn').addEventListener('click', () => {
+        pendingLogoDataUrl = '';
+        document.getElementById('brand-logo-url-input').value = '';
+        updateBrandingPreview(document.getElementById('brand-name-input').value, '');
+        ui.toast('Reset preview to default icon. Click Save to apply.', 'info');
+      });
+      document.getElementById('branding-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const siteName = document.getElementById('brand-name-input').value.trim() || 'QuizArena';
+        const urlVal = document.getElementById('brand-logo-url-input').value.trim();
+        const logoToSave = urlVal || pendingLogoDataUrl || '';
+        const btn = document.getElementById('brand-save-btn');
+        btn.disabled = true; btn.textContent = 'Saving...';
+        try {
+          const res = await api.ownerUpdateBranding(getOwnerToken(), siteName, logoToSave);
+          if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Failed to save logo.', 'error'); return; }
+          pendingLogoDataUrl = logoToSave;
+          await refreshOwnerDashboard();
+          ui.toast('Website logo saved & updated across ALL portals!', 'success');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Save Logo to All Portals';
+        }
       });
 
       document.getElementById('export-logs-btn').addEventListener('click', () => {
@@ -796,46 +900,25 @@
         ui.downloadCsv('quizarena-revenue-report.csv', ['Month', 'Revenue INR'], s.revenueMonthly.map((m) => [m.month, m.amount]));
       });
 
-      // Grant Free Trial Admin Account form (username + password)
+      // Grant Free Trial Admin Account form (username + password -> saved to cloud across all networks!)
       document.getElementById('grant-trial-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const username = document.getElementById('gt-user').value.trim();
-        const pass = document.getElementById('gt-pass').value;
+        const password = document.getElementById('gt-pass').value;
         const phone = document.getElementById('gt-phone').value.trim();
         const name = document.getElementById('gt-name').value.trim() || username;
-        const inst = document.getElementById('gt-inst').value.trim() || 'QuizArena';
+        const institution = document.getElementById('gt-inst').value.trim() || 'QuizArena';
         const days = Math.max(1, Number(document.getElementById('gt-days').value) || 14);
-        const stNow = store.getState();
-        if (stNow.admins.some((a) => a.username && a.username.toLowerCase() === username.toLowerCase())) {
-          ui.toast(`Username "${username}" already exists.`, 'error');
-          return;
-        }
-        const passwordHash = await ui.hashPassword(pass);
-        const exp = new Date();
-        exp.setDate(exp.getDate() + days);
-        store.update((st) => {
-          st.admins.unshift({
-            id: 'adm-' + Date.now(),
-            name,
-            username,
-            institution: inst,
-            email: `${username.toLowerCase()}@trial.quizarena`,
-            phone,
-            passwordHash,
-            plan: 'Free Trial',
-            status: 'Trial',
-            expiryDate: exp.toISOString().slice(0, 10),
-            daysLeft: days,
-          });
-        });
-        store.logActivity(getOwnerDisplayName(), 'Owner', `Provided ${days}-day free trial admin @${username}`);
+        const res = await api.ownerCreateTrialAdmin(getOwnerToken(), { username, password, phone, name, institution, days });
+        if (!res || !res.ok) { if (!await handleAuthExpired(res)) ui.toast(res.error || 'Could not create trial admin.', 'error'); return; }
         document.getElementById('grant-trial-form').reset();
-        renderAll();
+        await refreshOwnerDashboard();
+        const exp = new Date(); exp.setDate(exp.getDate() + days);
         ui.showModal('Free Trial Admin Created', `
           <div class="flex flex-col gap-3 text-body-sm">
-            <p>Share these login details so the organizer can open the <strong>Admin Portal</strong> and use the <strong>${days}-day Free Trial</strong>:</p>
+            <p>Share these login details so the organizer can sign in from <strong>any phone or network</strong>:</p>
             <div class="p-3 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high font-mono">
-              <div><strong>Portal:</strong> ${ui.escapeHtml(location.origin)}/admin.html</div>
+              <div><strong>Portal:</strong> ${ui.escapeHtml(location.origin)}/admin</div>
               <div><strong>Username:</strong> ${ui.escapeHtml(username)}</div>
               <div><strong>Duration:</strong> ${days} days (expires ${ui.formatDate(exp)})</div>
             </div>
@@ -843,10 +926,7 @@
         `);
       });
 
-      // Strict Single-Owner Auth Gate — verified exclusively on Supabase server (bcrypt + rate-limit).
-      // No setup form, no local password cache, and no alternate email login are permitted.
-      const OWNER_SESSION_KEY = 'qa_owner_session_active';
-      const OWNER_NAME_KEY = 'qa_owner_display_name';
+      // Strict Single-Owner Auth Gate — verified exclusively on Supabase server (bcrypt + session token + rate-limit).
       const ownerGate = document.getElementById('owner-auth-gate');
       const ownerShell = document.getElementById('owner-shell');
       const ownerLoginForm = document.getElementById('owner-login-form');
@@ -856,16 +936,18 @@
         try { return sessionStorage.getItem(OWNER_NAME_KEY) || 'Owner'; } catch { return 'Owner'; }
       }
       function isOwnerSessionActive() {
-        try { return sessionStorage.getItem(OWNER_SESSION_KEY) === '1'; } catch { return false; }
+        try { return sessionStorage.getItem(OWNER_SESSION_KEY) === '1' && Boolean(sessionStorage.getItem(OWNER_TOKEN_KEY)); } catch { return false; }
       }
-      function setOwnerSessionActive(val, displayName) {
+      function setOwnerSessionActive(val, displayName, token) {
         try {
           if (val) {
             sessionStorage.setItem(OWNER_SESSION_KEY, '1');
             if (displayName) sessionStorage.setItem(OWNER_NAME_KEY, displayName);
+            if (token) sessionStorage.setItem(OWNER_TOKEN_KEY, token);
           } else {
             sessionStorage.removeItem(OWNER_SESSION_KEY);
             sessionStorage.removeItem(OWNER_NAME_KEY);
+            sessionStorage.removeItem(OWNER_TOKEN_KEY);
           }
         } catch {}
       }
@@ -879,6 +961,7 @@
         ownerGate.setAttribute('hidden', '');
         ownerShell.removeAttribute('hidden');
         document.getElementById('owner-profile-label').textContent = `${getOwnerDisplayName()} (Owner)`;
+        startOwnerRealtime();
         return true;
       }
 
@@ -886,25 +969,21 @@
         e.preventDefault();
         const username = document.getElementById('owner-login-user').value.trim();
         const pass = document.getElementById('owner-login-pass').value;
-        if (!username || !pass) {
-          ui.toast('Enter owner username and password.', 'warning');
-          return;
-        }
+        if (!username || !pass) { ui.toast('Enter owner username and password.', 'warning'); return; }
         const origText = ownerLoginBtn.textContent;
         ownerLoginBtn.disabled = true;
         ownerLoginBtn.textContent = 'Verifying...';
         try {
           const res = await api.verifyOwnerLogin(username, pass);
-          if (!res || !res.ok || !res.owner) {
+          if (!res || !res.ok || !res.owner || !res.token) {
             ui.toast((res && res.error) || 'Invalid owner username or password.', 'error');
             return;
           }
           const displayName = res.owner.fullName || res.owner.username || 'Owner';
-          setOwnerSessionActive(true, displayName);
-          store.update((st) => { st.ownerAccount = null; st.ownerLoggedIn = false; });
+          setOwnerSessionActive(true, displayName, res.token);
           ownerLoginForm.reset();
           ui.toast(`Welcome back, ${displayName}!`, 'success');
-          if (syncOwnerGate()) renderAll();
+          if (syncOwnerGate()) await refreshOwnerDashboard();
         } finally {
           ownerLoginBtn.disabled = false;
           ownerLoginBtn.textContent = origText;
@@ -912,9 +991,11 @@
       });
 
       async function performOwnerSignOut() {
+        const tok = getOwnerToken();
+        if (tok) await api.ownerLogout(tok).catch(() => {});
         await api.signOut().catch(() => {});
+        if (ownerSyncUnsub) { ownerSyncUnsub(); ownerSyncUnsub = null; }
         setOwnerSessionActive(false);
-        store.update((s) => { s.ownerLoggedIn = false; });
         ui.toast('Signed out of Owner Portal.', 'info');
         syncOwnerGate();
       }
@@ -923,7 +1004,7 @@
 
       document.getElementById('admin-search').addEventListener('input', renderAll);
 
-      if (syncOwnerGate()) renderAll();
+      if (syncOwnerGate()) refreshOwnerDashboard();
     })();
   </script>
 </body>

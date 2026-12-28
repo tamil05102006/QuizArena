@@ -237,13 +237,20 @@
         btn.addEventListener('click', () => goStage(btn.getAttribute('data-stage')));
       });
 
-      function updatePinPreview() {
+      async function updatePinPreview() {
         const pin = document.getElementById('pin-input').value.trim();
-        const found = store.findQuizByPin(pin);
-        const check = store.isQuizPinActive(found);
         const box = document.getElementById('pin-preview');
-        if (!check.ok) {
-          box.innerHTML = `<span class="font-title text-title-md text-warning">${ui.escapeHtml(check.reason)}</span><span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Try one of the active Quiz PINs below.</span>`;
+        if (!pin) {
+          activeQuiz = null;
+          box.innerHTML = `<span class="font-title text-title-md text-light-on-surface-variant">Enter a 6-digit Quiz PIN</span><span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Works from any device or network.</span>`;
+          return;
+        }
+        // Check cloud first so participants on ANY network can join published quizzes!
+        const cloud = await api.publicLookupQuizByPin(pin);
+        let found = (cloud && cloud.ok && cloud.quiz) ? cloud.quiz : store.findQuizByPin(pin);
+        const check = (cloud && cloud.ok && cloud.quiz) ? { ok: true } : store.isQuizPinActive(found);
+        if (!check.ok || !found) {
+          box.innerHTML = `<span class="font-title text-title-md text-warning">${ui.escapeHtml((cloud && cloud.error) || check.reason || 'Quiz PIN not found.')}</span><span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Try one of the active Quiz PINs below.</span>`;
           activeQuiz = null;
           return;
         }
@@ -253,22 +260,34 @@
             <span class="font-title text-title-md">${ui.escapeHtml(found.title)}</span>
             <span class="px-2 py-0.5 rounded-full bg-success/15 text-success font-label text-label-sm">${ui.escapeHtml(found.status)}</span>
           </div>
-          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(found.institution)} · ${found.questions.length} Questions · ${found.durationMinutes} Minutes${found.negativeMarking ? ' · Negative Marking (-0.25)' : ''}</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(found.institution || 'QuizArena')} · ${(found.questions || []).length} Questions · ${found.durationMinutes} Minutes${found.negativeMarking ? ' · Negative Marking (-0.25)' : ''}</span>
         `;
       }
 
-      // Render quick PIN chips
+      // Render quick PIN chips from live cloud + local
       const pinChips = document.getElementById('pin-chips');
-      store.getState().quizzes.forEach((q) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'px-2.5 py-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-label-sm hover:border-accent';
-        btn.textContent = q.pin;
-        btn.addEventListener('click', () => {
-          document.getElementById('pin-input').value = q.pin;
-          updatePinPreview();
+      function renderPinChips(list) {
+        pinChips.innerHTML = '';
+        (list || []).forEach((q) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-label-sm hover:border-accent';
+          btn.textContent = q.pin;
+          btn.addEventListener('click', () => {
+            document.getElementById('pin-input').value = q.pin;
+            updatePinPreview();
+          });
+          pinChips.appendChild(btn);
         });
-        pinChips.appendChild(btn);
+      }
+      renderPinChips(store.getState().publicQuizzes || store.getState().quizzes);
+      api.syncCatalogIntoLocalCache().then((snap) => {
+        if (snap && snap.publishedQuizzes) renderPinChips(snap.publishedQuizzes);
+      });
+      api.subscribeCloudUpdates(() => {
+        api.syncCatalogIntoLocalCache().then((snap) => {
+          if (snap && snap.publishedQuizzes) renderPinChips(snap.publishedQuizzes);
+        });
       });
 
       const urlPin = new URLSearchParams(window.location.search).get('pin');
@@ -425,41 +444,46 @@
         let rank = 1;
         let tier = 'Participation Certificate';
 
+        const partRecord = {
+          id: 'p-' + Date.now(),
+          quizId: activeQuiz.id,
+          name: participant.name,
+          institution: participant.institution,
+          email: participant.email,
+          phone: participant.phone,
+          scorePct,
+          correct,
+          total: qs.length,
+          timeSec,
+          status: passed ? 'Pass' : 'Fail',
+          certTier: tier,
+          certId,
+        };
+        const certRecord = {
+          id: certId,
+          recipient: participant.name,
+          institution: activeQuiz.institution,
+          competition: activeQuiz.title,
+          issuer: activeQuiz.organizer || 'QuizArena Admin',
+          tier: `#${rank} Position · ${tier}`,
+          scorePct,
+          scoreDetail: `${correct}/${qs.length}`,
+          date: ui.formatDate(new Date()),
+          quizId: activeQuiz.id,
+        };
         store.update((s) => {
           const quizRows = s.participants.filter((p) => p.quizId === activeQuiz.id);
           const higher = quizRows.filter((p) => p.scorePct > scorePct || (p.scorePct === scorePct && p.timeSec < timeSec)).length;
           rank = higher + 1;
           tier = store.determineTier(scorePct, rank);
-
-          s.participants.push({
-            id: 'p-' + Date.now(),
-            quizId: activeQuiz.id,
-            name: participant.name,
-            institution: participant.institution,
-            email: participant.email,
-            phone: participant.phone,
-            scorePct,
-            correct,
-            total: qs.length,
-            timeSec,
-            status: passed ? 'Pass' : 'Fail',
-            certTier: tier,
-            certId,
-          });
-
-          s.certificates[certId] = {
-            id: certId,
-            recipient: participant.name,
-            institution: activeQuiz.institution,
-            competition: activeQuiz.title,
-            issuer: activeQuiz.organizer || 'QuizArena Admin',
-            tier: `#${rank} Position · ${tier}`,
-            scorePct,
-            scoreDetail: `${correct}/${qs.length}`,
-            date: ui.formatDate(new Date()),
-            quizId: activeQuiz.id,
-          };
+          partRecord.certTier = tier;
+          certRecord.tier = `#${rank} Position · ${tier}`;
+          s.participants.push(partRecord);
+          s.certificates[certId] = certRecord;
         });
+
+        // Save result & certificate to cloud across ALL networks
+        api.publicSubmitCloudAttempt(activeQuiz.id, partRecord, certRecord, null).catch(() => {});
 
         lastResult = { certId, recipient: participant.name, scorePct, correct, wrong, skipped, total: qs.length, timeSec, rank, passed, tier, quizTitle: activeQuiz.title, institution: activeQuiz.institution };
 
@@ -518,16 +542,16 @@
       document.getElementById('feedback-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const comment = document.getElementById('feedback-comment').value.trim() || 'Great competition experience!';
-        store.update((s) => {
-          s.feedbackResponses.unshift({
-            id: 'fb-' + Date.now(),
-            quizId: activeQuiz.id,
-            name: participant.name,
-            rating,
-            comment,
-            date: ui.formatDate(new Date()),
-          });
-        });
+        const fbRecord = {
+          id: 'fb-' + Date.now(),
+          quizId: activeQuiz.id,
+          name: participant.name,
+          rating,
+          comment,
+          date: ui.formatDate(new Date()),
+        };
+        store.update((s) => { s.feedbackResponses.unshift(fbRecord); });
+        api.publicSubmitCloudAttempt(activeQuiz.id, { id: 'p-' + Date.now(), name: participant.name }, null, fbRecord).catch(() => {});
         ui.toast('Thank you! Your QR-verified certificate is unlocked.', 'success');
         goStage('certificate');
       });

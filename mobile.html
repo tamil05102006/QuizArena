@@ -91,35 +91,51 @@
     </nav>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
   <script src="./js/store.js"></script>
   <script src="./js/utils.js"></script>
+  <script src="./js/supabase-api.js"></script>
   <script>
     (function () {
       const store = window.QuizArenaStore;
       const ui = window.QuizArenaUI;
-      const state = store.getState();
+      const api = window.QuizArenaAPI;
 
-      document.getElementById('mob-quiz-count').textContent = state.quizzes.length;
-      document.getElementById('mob-cert-count').textContent = Object.keys(state.certificates).length;
+      function renderMobile(snap) {
+        const state = store.getState();
+        const pubs = (snap && snap.publishedQuizzes) || state.publicQuizzes || state.quizzes;
+        const counts = (snap && snap.counts) || state.liveCounts || {};
+        document.getElementById('mob-quiz-count').textContent = counts.activeQuizzes !== undefined ? counts.activeQuizzes : pubs.length;
+        document.getElementById('mob-cert-count').textContent = counts.totalCertificates !== undefined ? counts.totalCertificates : Object.keys(state.certificates).length;
+        document.getElementById('mob-quiz-list').innerHTML = pubs.length
+          ? pubs.map((q) => `
+            <a href="./participant.html?pin=${encodeURIComponent(q.pin)}" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3 hover:border-accent">
+              <div class="flex flex-col min-w-0">
+                <span class="font-label text-label-lg truncate">${ui.escapeHtml(q.title)}</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${q.durationMinutes} mins · ${q.questionCount !== undefined ? q.questionCount : (q.questions ? q.questions.length : 0)} Qs · PIN ${ui.escapeHtml(q.pin)}</span>
+              </div>
+              <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-full ${q.status === 'Published' ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'} font-label text-label-sm">${ui.escapeHtml(q.status)}</span>
+            </a>
+          `).join('')
+          : `<p class="p-gutter-md rounded-lg border border-dashed border-light-outline-variant text-body-sm text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No live competitions yet. Check back soon or create one in Admin Portal.</p>`;
+      }
 
-      document.getElementById('mob-quiz-list').innerHTML = state.quizzes.length
-        ? state.quizzes.map((q) => `
-          <a href="./participant.html?pin=${encodeURIComponent(q.pin)}" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3 hover:border-accent">
-            <div class="flex flex-col min-w-0">
-              <span class="font-label text-label-lg truncate">${ui.escapeHtml(q.title)}</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${q.durationMinutes} mins · ${q.questions.length} Qs · PIN ${ui.escapeHtml(q.pin)}</span>
-            </div>
-            <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-full ${q.status === 'Published' ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'} font-label text-label-sm">${ui.escapeHtml(q.status)}</span>
-          </a>
-        `).join('')
-        : `<p class="p-gutter-md rounded-lg border border-dashed border-light-outline-variant text-body-sm text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No live competitions yet. Check back soon or create one in Admin Portal.</p>`;
+      renderMobile();
+      api.syncCatalogIntoLocalCache().then((snap) => renderMobile(snap));
+      api.subscribeCloudUpdates(() => api.syncCatalogIntoLocalCache().then((snap) => renderMobile(snap)));
 
-      document.getElementById('mobile-pin-form').addEventListener('submit', (e) => {
+      document.getElementById('mobile-pin-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const pin = document.getElementById('mobile-pin-input').value.trim();
+        const live = await api.publicLookupQuizByPin(pin);
+        if (live && live.ok) {
+          window.location.href = `./participant.html?pin=${encodeURIComponent(pin)}`;
+          return;
+        }
         const quiz = store.findQuizByPin(pin);
         if (!quiz) {
-          ui.toast(`Quiz PIN "${pin}" not found.`, 'warning');
+          ui.toast((live && live.error) || `Quiz PIN "${pin}" not found.`, 'warning');
           return;
         }
         window.location.href = `./participant.html?pin=${encodeURIComponent(quiz.pin)}`;

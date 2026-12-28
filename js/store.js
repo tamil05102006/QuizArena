@@ -11,7 +11,10 @@
 
   const DEFAULT_STATE = {
     theme: 'dark',
-    ownerAccount: null, // { username, passwordHash, email, fullName }
+    branding: { siteName: 'QuizArena', siteLogoUrl: '' },
+    liveCounts: { activeQuizzes: 0, totalParticipants: 0, totalCertificates: 0 },
+    publicQuizzes: [],
+    ownerAccount: null, // legacy unused — server-verified only
     ownerLoggedIn: false,
     currentAdminEmail: '',
     currentAdminId: '',

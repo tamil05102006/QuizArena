@@ -164,10 +164,20 @@
         <div id="expired-banner" hidden class="p-gutter-md rounded-lg bg-danger/15 border border-danger/50 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-danger" aria-hidden="true">lock</span>
-            <span class="font-label text-label-md">Your subscription has expired. Existing quiz data is preserved safely — renew to restore editing.</span>
+            <span class="font-label text-label-md">Your Free Trial / subscription has ended or been stopped by the Owner. Create Quiz &amp; Participant Contacts are locked until a Premium plan is paid and approved. Existing data is preserved safely.</span>
           </div>
-          <button type="button" data-go-tab="subscription" class="px-gutter-md py-gutter-xs rounded-md bg-danger text-white font-label text-label-md">Renew Now →</button>
+          <button type="button" data-go-tab="subscription" class="px-gutter-md py-gutter-xs rounded-md bg-danger text-white font-label text-label-md">Upgrade to Premium →</button>
         </div>
+
+        <!-- LOCKED FEATURE PANEL (shown when restricted admin opens Create Quiz, Questions, Contacts, etc.) -->
+        <section id="tab-locked" class="admin-tab p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-2 border-danger/40 text-center flex flex-col items-center gap-gutter-md" hidden>
+          <div class="w-14 h-14 rounded-full bg-danger/15 text-danger flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">lock</span>
+          </div>
+          <h2 class="font-headline text-headline-sm">Premium Subscription Required</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-lg">Your 14-day Free Trial has ended or was stopped by the Owner. Creating quizzes, editing questions, and accessing participant contact details are locked until your Premium payment is approved. All your existing data is safe.</p>
+          <button type="button" data-go-tab="subscription" class="px-gutter-xl py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Choose Premium Plan &amp; Pay →</button>
+        </section>
 
         <!-- TAB: DASHBOARD -->
         <section id="tab-dashboard" class="admin-tab flex flex-col gap-gutter-lg">
@@ -467,8 +477,9 @@ Answer: C</textarea>
           <div class="lg:col-span-5 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
             <h2 id="sub-current-plan" class="font-title text-title-lg">Current Plan: Institution Pro</h2>
             <p id="sub-current-expiry" class="font-body text-body-md text-success tabular-nums">312 Days Remaining</p>
-            <img src="./assets/upi_qr_code.jpg" alt="UPI Payment QR" class="w-40 h-40 rounded-md border border-light-outline-variant dark:border-dark-outline-variant object-cover">
-            <span id="sub-upi-id" class="font-mono text-mono-md">UPI: quizarena.billing@okaxis</span>
+            <img id="sub-upi-qr-img" src="./assets/upi_qr_code.jpg" alt="UPI Payment QR" class="w-40 h-40 rounded-md border border-light-outline-variant dark:border-dark-outline-variant object-cover">
+            <span id="sub-upi-id" class="font-mono text-mono-md">UPI: Configure in Owner Portal</span>
+            <div id="sub-payment-history" class="flex flex-col gap-1 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant text-body-sm"></div>
           </div>
           <form id="submit-proof-form" class="lg:col-span-7 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
             <h2 class="font-title text-title-lg">Submit Payment Proof</h2>
@@ -499,9 +510,110 @@ Answer: C</textarea>
       const store = window.QuizArenaStore;
       const ui = window.QuizArenaUI;
       const api = window.QuizArenaAPI;
+      const ADMIN_TOKEN_KEY = 'qa_admin_session_token';
+      const ADMIN_CACHE_KEY = 'qa_admin_profile_cache';
+      const RESTRICTED_TABS = new Set(['create', 'questions', 'participants', 'feedback', 'reports']);
+      let adminSyncUnsub = null;
+      let currentTab = 'dashboard';
+      let currentAdminObj = null;
+      try { currentAdminObj = JSON.parse(sessionStorage.getItem(ADMIN_CACHE_KEY) || 'null'); } catch {}
+
+      function getAdminToken() {
+        try { return sessionStorage.getItem(ADMIN_TOKEN_KEY) || ''; } catch { return ''; }
+      }
+      function setAdminSession(token, adminObj) {
+        currentAdminObj = adminObj || null;
+        try {
+          if (token && adminObj) {
+            sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+            sessionStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify(adminObj));
+          } else {
+            sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+            sessionStorage.removeItem(ADMIN_CACHE_KEY);
+          }
+        } catch {}
+      }
+      function activeAdmin() {
+        return currentAdminObj || store.getCurrentAdmin();
+      }
+      function isRestrictedNow() {
+        return ui.isAdminRestricted(activeAdmin());
+      }
+      function guardPremium(actionName) {
+        if (isRestrictedNow()) {
+          ui.toast(`Subscription required to ${actionName || 'use this feature'}. Upgrade to Premium!`, 'warning');
+          switchTab('subscription');
+          return false;
+        }
+        return true;
+      }
+
+      async function syncQuizToCloud(quizId) {
+        const tok = getAdminToken();
+        if (!tok) return true;
+        const quiz = store.getState().quizzes.find((x) => x.id === quizId);
+        if (!quiz) return true;
+        const res = await api.cloudAdminSaveQuiz(tok, quiz);
+        if (!res || !res.ok) {
+          if (res && res.authRequired) {
+            setAdminSession('', null);
+            syncAuthGate();
+          } else if (res && res.restricted) {
+            await refreshAdminCloud();
+            switchTab('subscription');
+          }
+          ui.toast((res && res.error) || 'Could not save quiz to cloud.', 'error');
+          return false;
+        }
+        return true;
+      }
+
+      async function refreshAdminCloud() {
+        const tok = getAdminToken();
+        if (!tok) return false;
+        const res = await api.cloudAdminSync(tok);
+        if (!res || !res.ok) {
+          if (res && res.authRequired) {
+            setAdminSession('', null);
+            syncAuthGate();
+          }
+          return false;
+        }
+        setAdminSession(tok, res.admin);
+        store.update((s) => {
+          if (res.branding) s.branding = res.branding;
+          if (res.trialSettings) s.trialSettings = Object.assign(s.trialSettings || {}, res.trialSettings);
+          if (res.upiSettings) s.upiSettings = Object.assign(s.upiSettings || {}, res.upiSettings);
+          if (Array.isArray(res.plans)) s.plans = res.plans;
+          s.quizzes = Array.isArray(res.quizzes) ? res.quizzes : [];
+          s.participants = Array.isArray(res.participants) ? res.participants : [];
+          s.feedbackResponses = Array.isArray(res.feedbackResponses) ? res.feedbackResponses : [];
+          s.certificates = res.certificates || {};
+          s.payments = Array.isArray(res.payments) ? res.payments : [];
+          s.admins = [res.admin];
+          s.currentAdminId = res.admin.id;
+          s.currentAdminEmail = res.admin.email;
+        });
+        ui.applyWebsiteBranding(res.branding);
+        api.setSyncDotState(true);
+        populateSelector();
+        renderAll();
+        if (isRestrictedNow() && RESTRICTED_TABS.has(currentTab)) {
+          switchTab(currentTab);
+        }
+        return true;
+      }
+
+      function startAdminRealtime() {
+        if (adminSyncUnsub) return;
+        adminSyncUnsub = api.subscribeCloudUpdates(() => {
+          if (getAdminToken()) refreshAdminCloud();
+        });
+      }
+
       api.renderStatusBadge('header > div:last-child');
       api.syncCatalogIntoLocalCache().then(() => {
-        if (syncAuthGate()) renderAll();
+        if (syncAuthGate()) refreshAdminCloud();
       });
       const letters = ['A', 'B', 'C', 'D'];
       let pendingParsed = [];
@@ -520,10 +632,16 @@ Answer: C</textarea>
       };
 
       function switchTab(target) {
+        currentTab = target;
         document.querySelectorAll('.admin-tab').forEach((t) => t.setAttribute('hidden', ''));
-        const panel = document.getElementById('tab-' + target) || (target === 'create' ? document.getElementById('create-quiz-form') : null);
-        if (panel) panel.removeAttribute('hidden');
-        document.getElementById('admin-page-title').textContent = pageTitles[target] || 'Dashboard';
+        if (RESTRICTED_TABS.has(target) && isRestrictedNow()) {
+          document.getElementById('tab-locked').removeAttribute('hidden');
+          document.getElementById('admin-page-title').textContent = 'Premium Required';
+        } else {
+          const panel = document.getElementById('tab-' + target) || (target === 'create' ? document.getElementById('create-quiz-form') : null);
+          if (panel) panel.removeAttribute('hidden');
+          document.getElementById('admin-page-title').textContent = pageTitles[target] || 'Dashboard';
+        }
         document.querySelectorAll('.admin-nav-btn').forEach((b) => {
           const active = b.getAttribute('data-tab') === target;
           b.classList.toggle('bg-light-primary', active);
@@ -543,16 +661,18 @@ Answer: C</textarea>
       });
 
       function syncAuthGate() {
-        const currentAdmin = store.getCurrentAdmin();
+        const hasSession = Boolean(getAdminToken() && activeAdmin());
         const gate = document.getElementById('admin-auth-gate');
         const shell = document.getElementById('admin-shell');
-        if (!currentAdmin) {
+        if (!hasSession) {
           gate.removeAttribute('hidden');
           shell.setAttribute('hidden', '');
+          if (adminSyncUnsub) { adminSyncUnsub(); adminSyncUnsub = null; }
           return false;
         }
         gate.setAttribute('hidden', '');
         shell.removeAttribute('hidden');
+        startAdminRealtime();
         return true;
       }
 
@@ -582,65 +702,37 @@ Answer: C</textarea>
         const pass = document.getElementById('gate-reg-pass').value;
         const pass2 = document.getElementById('gate-reg-pass2').value;
         if (pass !== pass2) { ui.toast('Passwords do not match.', 'error'); return; }
-        const stNow = store.getState();
-        if (stNow.admins.some((a) => a.username && a.username.toLowerCase() === username.toLowerCase())) {
-          ui.toast(`Username "${username}" is already taken.`, 'error');
+        const res = await api.cloudAdminRegister({ username, phone, password: pass, name: username, institution: 'QuizArena' });
+        if (!res || !res.ok || !res.token || !res.admin) {
+          ui.toast((res && res.error) || 'Registration failed.', 'error');
           return;
         }
-        if (stNow.admins.some((a) => a.phone && a.phone.replace(/\s+/g, '') === phone.replace(/\s+/g, ''))) {
-          ui.toast('Phone number is already registered.', 'error');
-          return;
-        }
-        const passwordHash = await ui.hashPassword(pass);
-        const expiry = new Date();
-        expiry.setDate(expiry.getDate() + Number(stNow.trialSettings.durationDays || 14));
-        const newId = 'adm-' + Date.now();
-        store.update((s) => {
-          s.admins.unshift({
-            id: newId,
-            name: username,
-            username,
-            institution: 'QuizArena',
-            email: `${username.toLowerCase()}@local.quizarena`,
-            phone,
-            passwordHash,
-            plan: 'Free Trial',
-            status: 'Trial',
-            expiryDate: expiry.toISOString().slice(0, 10),
-            daysLeft: Number(s.trialSettings.durationDays || 14),
-          });
-          s.currentAdminId = newId;
-          s.currentAdminEmail = `${username.toLowerCase()}@local.quizarena`;
-        });
-        store.logActivity(username, 'Admin', `Created admin account (@${username})`);
+        setAdminSession(res.token, res.admin);
         gateRegForm.reset();
-        ui.toast(`Account created! Welcome, @${username}`, 'success');
-        if (syncAuthGate()) { populateSelector(); renderAll(); }
+        ui.toast(`Account created! Welcome, @${res.admin.username} (${res.admin.daysLeft}d Free Trial)`, 'success');
+        if (syncAuthGate()) await refreshAdminCloud();
       });
 
       gateLoginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const user = document.getElementById('gate-login-user').value.trim().toLowerCase();
+        const user = document.getElementById('gate-login-user').value.trim();
         const pass = document.getElementById('gate-login-pass').value;
-        const stNow = store.getState();
-        const match = stNow.admins.find((a) => (a.username && a.username.toLowerCase() === user) || (a.email && a.email.toLowerCase() === user));
-        if (!match || !match.passwordHash) {
-          ui.toast('Username not found. Click "Create Account" first.', 'warning');
+        const res = await api.cloudAdminLogin(user, pass);
+        if (!res || !res.ok || !res.token || !res.admin) {
+          ui.toast((res && res.error) || 'Invalid username or password.', 'error');
           return;
         }
-        const ok = await ui.verifyPassword(pass, match.passwordHash);
-        if (!ok) { ui.toast('Incorrect password.', 'error'); return; }
-        store.update((s) => {
-          s.currentAdminId = match.id;
-          s.currentAdminEmail = match.email;
-        });
+        setAdminSession(res.token, res.admin);
         gateLoginForm.reset();
-        ui.toast(`Signed in as @${match.username}`, 'success');
-        if (syncAuthGate()) { populateSelector(); renderAll(); }
+        ui.toast(`Signed in as @${res.admin.username}`, 'success');
+        if (syncAuthGate()) await refreshAdminCloud();
       });
 
       document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+        const tok = getAdminToken();
+        if (tok) await api.cloudAdminLogout(tok).catch(() => {});
         await api.signOut().catch(() => {});
+        setAdminSession('', null);
         store.logoutAdmin();
         ui.toast('Signed out.', 'info');
         syncAuthGate();
@@ -673,20 +765,36 @@ Answer: C</textarea>
 
       function renderAll() {
         const s = store.getState();
-        const admin = store.getCurrentAdmin() || { name: 'Admin', institution: 'QuizArena', plan: 'Free Trial', status: 'Trial', daysLeft: s.trialSettings.durationDays || 14, expiryDate: '', phone: '' };
+        const admin = activeAdmin() || { name: 'Admin', institution: 'QuizArena', plan: 'Free Trial', status: 'Expired', daysLeft: 0, expiryDate: '', phone: '', isRestricted: true };
+        const isExpired = ui.isAdminRestricted(admin);
         document.getElementById('admin-welcome').textContent = `Welcome, ${admin.name} · ${admin.institution}`;
         document.getElementById('sidebar-inst').textContent = `${admin.institution} · Admin`;
         const planBadge = document.getElementById('sidebar-plan-badge');
-        const isExpired = admin.daysLeft <= 0 || admin.status === 'Expired';
-        planBadge.textContent = isExpired ? `${admin.plan} · Expired` : `${admin.plan} · ${admin.daysLeft}d left`;
+        planBadge.textContent = isExpired ? `${admin.plan} · ${admin.status === 'Suspended' ? 'Stopped' : 'Expired'}` : `${admin.plan} · ${admin.daysLeft}d left`;
         planBadge.className = `px-gutter-md font-label text-label-sm ${isExpired ? 'text-danger' : admin.status === 'Trial' ? 'text-accent' : 'text-success'}`;
-        document.getElementById('sub-current-plan').textContent = `Current Plan: ${admin.plan}`;
-        document.getElementById('sub-current-expiry').textContent = admin.expiryDate ? `${admin.daysLeft} Days Remaining · Expires ${ui.formatDate(admin.expiryDate)}` : `${admin.daysLeft} Days Remaining`;
-        document.getElementById('sub-upi-id').textContent = s.upiSettings.upiId ? `UPI: ${s.upiSettings.upiId}` : 'UPI: Configure in Owner Portal';
-        document.getElementById('expired-banner').toggleAttribute('hidden', !(admin.daysLeft <= 0 || admin.status === 'Expired'));
+        document.getElementById('sub-current-plan').textContent = `Current Plan: ${admin.plan} (${admin.status})`;
+        document.getElementById('sub-current-expiry').textContent = isExpired ? 'Access Locked — Pay for Premium to unlock' : `${admin.daysLeft} Days Remaining${admin.expiryDate ? ' · Expires ' + ui.formatDate(admin.expiryDate) : ''}`;
+        document.getElementById('sub-current-expiry').className = `font-body text-body-md tabular-nums ${isExpired ? 'text-danger' : 'text-success'}`;
+        document.getElementById('sub-upi-id').textContent = s.upiSettings.upiId ? `UPI: ${s.upiSettings.upiId}${s.upiSettings.phone ? ' · ' + s.upiSettings.phone : ''}` : 'UPI: Configure in Owner Portal';
+        if (s.upiSettings.qrImage) document.getElementById('sub-upi-qr-img').src = s.upiSettings.qrImage;
+        document.getElementById('expired-banner').toggleAttribute('hidden', !isExpired);
         document.getElementById('prof-name').value = admin.name;
         document.getElementById('prof-inst').value = admin.institution;
         document.getElementById('prof-phone').value = admin.phone || '';
+
+        const histEl = document.getElementById('sub-payment-history');
+        if (histEl) {
+          histEl.innerHTML = (s.payments || []).length
+            ? `<span class="font-label text-label-sm text-light-on-surface-variant">Recent Requests:</span>` +
+              s.payments.slice(0, 4).map((p) => `<div class="flex justify-between gap-2"><span class="truncate font-mono text-label-sm">${ui.escapeHtml(p.planName)} (₹${Number(p.amount).toLocaleString('en-IN')})</span><span class="font-label text-label-sm ${p.status === 'Approved' ? 'text-success' : p.status === 'Rejected' ? 'text-danger' : 'text-warning'}">${ui.escapeHtml(p.status)}</span></div>`).join('')
+            : '';
+        }
+
+        // Visual lock indicator on restricted sidebar buttons
+        document.querySelectorAll('.admin-nav-btn').forEach((b) => {
+          const tab = b.getAttribute('data-tab');
+          b.classList.toggle('opacity-60', isExpired && RESTRICTED_TABS.has(tab));
+        });
 
         const proofSel = document.getElementById('proof-plan');
         proofSel.innerHTML = s.plans.length
@@ -818,7 +926,8 @@ Answer: C</textarea>
             {
               label: 'Publish & Generate PIN',
               variant: 'primary',
-              onClick: (root) => {
+              onClick: async (root) => {
+                if (!guardPremium('publish a quiz')) return;
                 const startDate = root.querySelector('#pub-date').value || today;
                 const startTime = root.querySelector('#pub-time').value || '10:00';
                 const durationMinutes = Number(root.querySelector('#pub-dur').value) || 30;
@@ -836,12 +945,11 @@ Answer: C</textarea>
                   found.maxParticipants = maxParticipants;
                   updated = found;
                 });
+                const ok = await syncQuizToCloud(quizId);
+                if (!ok) { await refreshAdminCloud(); return; }
                 populateSelector();
                 renderAll();
-                if (updated) {
-                  store.logActivity((store.getCurrentAdmin() || {}).username || 'Admin', 'Admin', `Published "${updated.title}" with PIN ${updated.pin}`);
-                  showPublishedPinModal(updated);
-                }
+                if (updated) showPublishedPinModal(updated);
               },
             },
           ]);
@@ -868,30 +976,32 @@ Answer: C</textarea>
           renderAll();
           switchTab('dashboard');
         }));
-        document.querySelectorAll('[data-q-dup]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-q-dup]').forEach((b) => b.addEventListener('click', async () => {
+          if (!guardPremium('duplicate a quiz')) return;
           const id = b.getAttribute('data-q-dup');
+          let copyId = '';
           store.update((st) => {
             const orig = st.quizzes.find((x) => x.id === id);
             if (!orig) return;
             const copy = JSON.parse(JSON.stringify(orig));
             copy.id = 'quiz-' + Date.now();
+            copyId = copy.id;
             copy.title = orig.title + ' (Copy)';
             copy.pin = '';
             copy.status = 'Draft';
             st.quizzes.push(copy);
           });
+          if (copyId && !await syncQuizToCloud(copyId)) { await refreshAdminCloud(); return; }
           populateSelector();
           renderAll();
-          ui.toast('Quiz duplicated as Draft (PIN will auto-generate on publish).', 'success');
+          ui.toast('Quiz duplicated & synced across all networks.', 'success');
         }));
-        document.querySelectorAll('[data-q-del]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-q-del]').forEach((b) => b.addEventListener('click', async () => {
+          if (!guardPremium('delete a quiz')) return;
           const id = b.getAttribute('data-q-del');
-          store.update((st) => {
-            st.quizzes = st.quizzes.filter((x) => x.id !== id);
-            st.selectedQuizId = st.quizzes.length ? st.quizzes[0].id : '';
-          });
-          populateSelector();
-          renderAll();
+          const res = await api.cloudAdminDeleteQuiz(getAdminToken(), id);
+          if (!res || !res.ok) { ui.toast((res && res.error) || 'Failed to delete quiz.', 'error'); return; }
+          await refreshAdminCloud();
           ui.toast('Quiz removed.', 'info');
         }));
 
@@ -909,12 +1019,14 @@ Answer: C</textarea>
           </div>
         `).join('') || `<p class="py-4 text-body-sm text-light-on-surface-variant">No questions yet. Use Smart Bulk Paste above!</p>`;
 
-        document.querySelectorAll('[data-del-q]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-del-q]').forEach((b) => b.addEventListener('click', async () => {
+          if (!guardPremium('delete questions')) return;
           const qid = b.getAttribute('data-del-q');
           store.update((st) => {
             const target = st.quizzes.find((x) => x.id === q.id);
             if (target) target.questions = target.questions.filter((item) => item.id !== qid);
           });
+          await syncQuizToCloud(q.id);
           renderAll();
           ui.toast('Question deleted.', 'info');
         }));
@@ -1002,7 +1114,8 @@ Answer: C</textarea>
         runParse();
         ui.toast(`Parsed ${pendingParsed.length} question(s)!`, pendingParsed.length ? 'success' : 'warning');
       });
-      document.getElementById('add-all-q-btn').addEventListener('click', () => {
+      document.getElementById('add-all-q-btn').addEventListener('click', async () => {
+        if (!guardPremium('add questions')) return;
         if (!pendingParsed.length) { ui.toast('Parse questions first.', 'warning'); return; }
         const quizId = document.getElementById('quiz-selector').value;
         store.update((st) => {
@@ -1010,16 +1123,18 @@ Answer: C</textarea>
           if (target) target.questions.push(...pendingParsed);
         });
         const count = pendingParsed.length;
+        if (!await syncQuizToCloud(quizId)) { await refreshAdminCloud(); return; }
         pendingParsed = [];
         document.getElementById('parsed-preview').innerHTML = '';
         document.getElementById('detected-title').textContent = 'Detected Questions (0)';
         renderAll();
-        ui.toast(`Added ${count} questions to the selected quiz!`, 'success');
+        ui.toast(`Added ${count} questions & synced across all networks!`, 'success');
       });
 
       // Create Quiz (defaults date to today; PIN auto-generated on Publish)
       document.getElementById('cq-date').value = new Date().toISOString().slice(0, 10);
-      function saveNewQuiz(status) {
+      async function saveNewQuiz(status) {
+        if (!guardPremium('create a quiz')) return;
         const title = document.getElementById('cq-title').value.trim();
         if (!title) { ui.toast('Quiz Name is required.', 'warning'); return; }
         const isPub = status === 'Published';
@@ -1029,42 +1144,43 @@ Answer: C</textarea>
         const startTime = document.getElementById('cq-time').value || '10:00';
         const durationMinutes = Number(document.getElementById('cq-duration').value) || 30;
         const maxParticipants = Number(document.getElementById('cq-max').value) || 100;
-        let created;
-        store.update((st) => {
-          const adm = store.getCurrentAdmin() || {};
-          created = {
-            id,
-            title,
-            institution: adm.institution || 'QuizArena',
-            organizer: adm.name || adm.username || 'Admin',
-            pin,
-            pinEnabled: true,
-            startDate,
-            startTime,
-            durationMinutes,
-            passMark: Number(document.getElementById('cq-pass').value) || 60,
-            maxParticipants,
-            status,
-            randomizeQuestions: document.getElementById('cq-rand').checked,
-            shuffleOptions: document.getElementById('cq-shuffle').checked,
-            negativeMarking: document.getElementById('cq-neg').checked,
-            requireFeedback: true,
-            baseParticipantCount: 0,
-            questions: [],
-          };
-          st.quizzes.push(created);
-          st.selectedQuizId = id;
-        });
+        const adm = activeAdmin() || {};
+        const created = {
+          id,
+          title,
+          institution: adm.institution || 'QuizArena',
+          organizer: adm.name || adm.username || 'Admin',
+          pin,
+          pinEnabled: true,
+          startDate,
+          startTime,
+          durationMinutes,
+          passMark: Number(document.getElementById('cq-pass').value) || 60,
+          maxParticipants,
+          status,
+          randomizeQuestions: document.getElementById('cq-rand').checked,
+          shuffleOptions: document.getElementById('cq-shuffle').checked,
+          negativeMarking: document.getElementById('cq-neg').checked,
+          requireFeedback: true,
+          baseParticipantCount: 0,
+          questions: [],
+        };
+        const res = await api.cloudAdminSaveQuiz(getAdminToken(), created);
+        if (!res || !res.ok) {
+          if (res && res.restricted) { await refreshAdminCloud(); switchTab('subscription'); }
+          ui.toast((res && res.error) || 'Failed to save quiz.', 'error');
+          return;
+        }
+        store.update((st) => { st.quizzes.push(created); st.selectedQuizId = id; });
         populateSelector();
         renderAll();
         document.getElementById('cq-title').value = '';
         if (isPub) {
-          store.logActivity((store.getCurrentAdmin() || {}).username || 'Admin', 'Admin', `Created & published "${title}" with PIN ${pin}`);
-          ui.toast(`Published "${title}"! Auto-generated PIN: ${pin}`, 'success');
+          ui.toast(`Published "${title}"! PIN: ${pin} (live across all networks)`, 'success');
           switchTab('quizzes');
           if (window.__openPublishModal) window.__openPublishModal(id);
         } else {
-          ui.toast(`Saved "${title}". Now add questions under it!`, 'success');
+          ui.toast(`Saved "${title}" to cloud. Now add questions under it!`, 'success');
           switchTab('questions');
         }
       }
@@ -1093,28 +1209,19 @@ Answer: C</textarea>
           stats.feedback.map((f) => [f.name, f.rating, f.comment, f.date]));
       });
 
-      // Submit UPI payment proof -> appears live in Owner Portal
-      document.getElementById('submit-proof-form').addEventListener('submit', (e) => {
+      // Submit UPI payment proof -> appears live in Owner Portal across ALL networks
+      document.getElementById('submit-proof-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const planName = document.getElementById('proof-plan').value;
         const txnId = document.getElementById('proof-txn').value.trim();
-        store.update((st) => {
-          const admin = st.admins.find((a) => a.email === st.currentAdminEmail) || st.admins[0];
-          const plan = st.plans.find((p) => p.name === planName) || st.plans[0];
-          st.payments.unshift({
-            id: 'pay-' + Date.now(),
-            adminId: admin.id,
-            adminName: admin.name,
-            planName: plan.name,
-            amount: plan.price,
-            txnId,
-            status: 'Pending',
-            proof: 'Submitted via Admin Portal',
-            date: new Date().toISOString().slice(0, 10),
-          });
+        const plan = (store.getState().plans || []).find((p) => p.name === planName) || {};
+        const res = await api.cloudAdminSubmitPayment(getAdminToken(), {
+          planName, amount: Number(plan.price || 0), txnId, proof: 'Submitted via Admin Portal',
         });
+        if (!res || !res.ok) { ui.toast((res && res.error) || 'Failed to submit payment proof.', 'error'); return; }
         document.getElementById('proof-txn').value = '';
-        ui.toast('Payment proof submitted! Now visible in Owner Portal approvals.', 'success');
+        await refreshAdminCloud();
+        ui.toast('Payment proof sent to Owner Portal live! Access unlocks once approved.', 'success');
       });
 
       document.getElementById('quiz-selector').addEventListener('change', (e) => {
@@ -1125,13 +1232,14 @@ Answer: C</textarea>
       document.getElementById('part-search').addEventListener('input', renderAll);
 
       // Manual Question Creator
-      document.getElementById('manual-q-form').addEventListener('submit', (e) => {
+      document.getElementById('manual-q-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!guardPremium('add questions')) return;
         const type = document.getElementById('mq-type').value;
         const prompt = document.getElementById('mq-text').value.trim();
         const imgUrl = document.getElementById('mq-img').value.trim();
         const opts = type === 'true_false'
-          ? ['True', 'False', 'N/A', 'N/A'].slice(0, 2)
+          ? ['True', 'False']
           : [
               document.getElementById('mq-a').value.trim() || 'Option A',
               document.getElementById('mq-b').value.trim() || 'Option B',
@@ -1145,9 +1253,10 @@ Answer: C</textarea>
           const target = st.quizzes.find((x) => x.id === quizId);
           if (target) target.questions.push({ id: 'q-man-' + Date.now(), type, text: prompt, imageUrl: imgUrl, options: opts, answerIndex, marks });
         });
+        if (!await syncQuizToCloud(quizId)) { await refreshAdminCloud(); return; }
         document.getElementById('manual-q-form').reset();
         renderAll();
-        ui.toast('Question added to bank!', 'success');
+        ui.toast('Question added & synced across all networks!', 'success');
       });
 
       // Add Feedback Form field modal
@@ -1203,18 +1312,21 @@ Answer: C</textarea>
         navigator.clipboard?.writeText(pin).catch(() => {});
         ui.toast(`Quiz PIN ${pin} copied!`, 'success');
       });
-      document.getElementById('pin-regen-btn').addEventListener('click', () => {
+      document.getElementById('pin-regen-btn').addEventListener('click', async () => {
+        if (!guardPremium('regenerate Quiz PIN')) return;
         const nextPin = String(Math.floor(100000 + Math.random() * 899999));
         const quizId = document.getElementById('quiz-selector').value;
         store.update((st) => {
           const target = st.quizzes.find((x) => x.id === quizId);
           if (target) target.pin = nextPin;
         });
+        await syncQuizToCloud(quizId);
         populateSelector();
         renderAll();
-        ui.toast(`Regenerated Quiz PIN: ${nextPin}`, 'success');
+        ui.toast(`Regenerated Quiz PIN: ${nextPin} (synced)`, 'success');
       });
-      document.getElementById('pin-save-btn').addEventListener('click', () => {
+      document.getElementById('pin-save-btn').addEventListener('click', async () => {
+        if (!guardPremium('update PIN settings')) return;
         const quizId = document.getElementById('quiz-selector').value;
         const enabled = document.getElementById('pin-enabled-chk').checked;
         const exp = document.getElementById('pin-expiry-input').value;
@@ -1222,26 +1334,26 @@ Answer: C</textarea>
           const target = st.quizzes.find((x) => x.id === quizId);
           if (target) { target.pinEnabled = enabled; target.pinExpiresAt = exp; }
         });
+        await syncQuizToCloud(quizId);
         renderAll();
-        ui.toast('PIN settings updated!', 'success');
+        ui.toast('PIN settings updated across all networks!', 'success');
       });
 
       // Profile save
-      document.getElementById('profile-form').addEventListener('submit', (e) => {
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        store.update((st) => {
-          const adm = st.admins.find((a) => a.email === st.currentAdminEmail) || st.admins[0];
-          adm.name = document.getElementById('prof-name').value.trim();
-          adm.institution = document.getElementById('prof-inst').value.trim();
-          adm.phone = document.getElementById('prof-phone').value.trim();
+        const res = await api.cloudAdminUpdateProfile(getAdminToken(), {
+          name: document.getElementById('prof-name').value.trim(),
+          institution: document.getElementById('prof-inst').value.trim(),
+          phone: document.getElementById('prof-phone').value.trim(),
         });
-        renderAll();
-        ui.toast('Admin profile saved!', 'success');
+        if (!res || !res.ok) { ui.toast((res && res.error) || 'Could not update profile.', 'error'); return; }
+        await refreshAdminCloud();
+        ui.toast('Admin profile saved & synced across all networks!', 'success');
       });
 
       if (syncAuthGate()) {
-        populateSelector();
-        renderAll();
+        refreshAdminCloud();
       }
       runParse();
     })();

@@ -314,55 +314,59 @@
       const store = window.QuizArenaStore;
       const ui = window.QuizArenaUI;
       const api = window.QuizArenaAPI;
-      api.syncCatalogIntoLocalCache();
-      const state = store.getState();
+      function renderHome(snap) {
+        const state = store.getState();
+        const pubs = (snap && snap.publishedQuizzes) || state.publicQuizzes || state.quizzes.filter((q) => q.status === 'Published');
+        const counts = (snap && snap.counts) || state.liveCounts || {};
+        const publishedCount = counts.activeQuizzes !== undefined ? counts.activeQuizzes : pubs.length;
+        const totalParticipants = counts.totalParticipants !== undefined ? counts.totalParticipants : state.participants.length;
+        const totalCerts = counts.totalCertificates !== undefined ? counts.totalCertificates : Object.keys(state.certificates).length;
+        document.getElementById('live-banner-text').textContent =
+          publishedCount > 0
+            ? `Live Now · ${publishedCount} Active Competition${publishedCount === 1 ? '' : 's'} · ${totalParticipants.toLocaleString()} Competing`
+            : 'Live Platform · Ready for Your First Competition';
+        document.getElementById('stat-institutions').textContent = String(publishedCount);
+        document.getElementById('stat-participants').textContent = String(totalParticipants);
+        document.getElementById('stat-certificates').textContent = String(totalCerts);
 
-      // Update live banner and stats from real state (no inflated placeholders)
-      const publishedCount = state.quizzes.filter((q) => q.status === 'Published').length;
-      const totalParticipants = state.participants.length;
-      const totalCerts = Object.keys(state.certificates).length;
-      document.getElementById('live-banner-text').textContent =
-        publishedCount > 0
-          ? `Live Now · ${publishedCount} Active Competition${publishedCount === 1 ? '' : 's'} · ${totalParticipants.toLocaleString()} Competing`
-          : 'Live Platform · Ready for Your First Competition';
-      document.getElementById('stat-institutions').textContent = String(publishedCount);
-      document.getElementById('stat-participants').textContent = String(totalParticipants);
-      document.getElementById('stat-certificates').textContent = String(totalCerts);
-
-      // Render live competition cards or clean empty state
-      const grid = document.getElementById('live-quizzes-grid');
-      const statusBadge = {
-        Published: 'bg-success/15 text-light-on-surface dark:text-success',
-        Draft: 'bg-warning/15 text-light-on-surface dark:text-warning',
-        Completed: 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant',
-      };
-      if (!state.quizzes.length) {
-        grid.innerHTML = `
-          <div class="md:col-span-3 p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-dashed border-light-outline-variant dark:border-dark-outline-variant text-center flex flex-col items-center gap-gutter-sm">
-            <span class="material-symbols-outlined text-accent text-headline-lg" aria-hidden="true">quiz</span>
-            <h3 class="font-title text-title-lg">No competitions published yet</h3>
-            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">Sign in to the Admin Portal to create your first quiz competition and generate a unique Quiz PIN.</p>
-            <a href="./admin.html" class="mt-2 px-gutter-lg py-gutter-xs rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Create Your First Quiz →</a>
-          </div>
-        `;
-      } else {
-        grid.innerHTML = state.quizzes.slice(0, 3).map((q) => `
-          <article class="p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${statusBadge[q.status] || statusBadge.Draft}">${ui.escapeHtml(q.status)}</span>
-                <span class="font-mono text-mono-md text-accent tabular-nums">PIN: ${ui.escapeHtml(q.pin)}</span>
+        const grid = document.getElementById('live-quizzes-grid');
+        const statusBadge = {
+          Published: 'bg-success/15 text-light-on-surface dark:text-success',
+          Draft: 'bg-warning/15 text-light-on-surface dark:text-warning',
+          Completed: 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant',
+        };
+        if (!pubs.length) {
+          grid.innerHTML = `
+            <div class="md:col-span-3 p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-dashed border-light-outline-variant dark:border-dark-outline-variant text-center flex flex-col items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-accent text-headline-lg" aria-hidden="true">quiz</span>
+              <h3 class="font-title text-title-lg">No competitions published yet</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">Sign in to the Admin Portal to create your first quiz competition and generate a unique Quiz PIN.</p>
+              <a href="./admin.html" class="mt-2 px-gutter-lg py-gutter-xs rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Create Your First Quiz →</a>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = pubs.slice(0, 3).map((q) => `
+            <article class="p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${statusBadge[q.status] || statusBadge.Draft}">${ui.escapeHtml(q.status)}</span>
+                  <span class="font-mono text-mono-md text-accent tabular-nums">PIN: ${ui.escapeHtml(q.pin)}</span>
+                </div>
+                <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface mt-1">${ui.escapeHtml(q.title)}</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(q.institution || 'QuizArena')} · ${q.questionCount !== undefined ? q.questionCount : (q.questions ? q.questions.length : 0)} Questions · ${q.durationMinutes} mins</p>
               </div>
-              <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface mt-1">${ui.escapeHtml(q.title)}</h3>
-              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(q.institution || 'QuizArena')} · ${q.questions.length} Questions · ${q.durationMinutes} mins</p>
-            </div>
-            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
-              <a href="./leaderboard.html?quiz=${encodeURIComponent(q.id)}" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary">Leaderboard</a>
-              <a href="./participant.html?pin=${encodeURIComponent(q.pin)}" class="px-gutter-md py-gutter-xs rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Join →</a>
-            </div>
-          </article>
-        `).join('');
+              <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <a href="./leaderboard.html?quiz=${encodeURIComponent(q.id)}" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary">Leaderboard</a>
+                <a href="./participant.html?pin=${encodeURIComponent(q.pin)}" class="px-gutter-md py-gutter-xs rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Join →</a>
+              </div>
+            </article>
+          `).join('');
+        }
       }
+
+      renderHome();
+      api.syncCatalogIntoLocalCache().then((snap) => renderHome(snap));
+      api.subscribeCloudUpdates(() => api.syncCatalogIntoLocalCache().then((snap) => renderHome(snap)));
 
       // Quick PIN Join (checks live Supabase first, then local store)
       document.getElementById('hero-pin-form').addEventListener('submit', async (e) => {

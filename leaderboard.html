@@ -68,33 +68,57 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
   <script src="./js/store.js"></script>
   <script src="./js/utils.js"></script>
+  <script src="./js/supabase-api.js"></script>
   <script>
     (function () {
       const store = window.QuizArenaStore;
       const ui = window.QuizArenaUI;
-      const state = store.getState();
-
+      const api = window.QuizArenaAPI;
       const select = document.getElementById('lb-quiz-select');
-      if (!state.quizzes.length) {
-        select.innerHTML = `<option value="">No quizzes yet</option>`;
-        document.getElementById('lb-podium').innerHTML = `<div class="md:col-span-3 p-gutter-xl rounded-xl border border-dashed border-light-outline-variant text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No competitions published yet.</div>`;
-        document.getElementById('lb-table-body').innerHTML = `<tr><td colspan="6" class="px-gutter-md py-6 text-center text-light-on-surface-variant">No leaderboard entries yet.</td></tr>`;
-        return;
-      }
-      select.innerHTML = state.quizzes.map((q) => `<option value="${ui.escapeHtml(q.id)}">${ui.escapeHtml(q.title)}</option>`).join('');
+      let liveRows = [];
+      let liveQuiz = null;
 
-      const initialQuiz = new URLSearchParams(window.location.search).get('quiz') || state.selectedQuizId || state.quizzes[0].id;
-      if (state.quizzes.some((q) => q.id === initialQuiz)) select.value = initialQuiz;
+      async function loadQuizzesAndStandings() {
+        const snap = await api.syncCatalogIntoLocalCache();
+        const quizzes = (snap && snap.publishedQuizzes && snap.publishedQuizzes.length)
+          ? snap.publishedQuizzes
+          : store.getState().quizzes;
+        if (!quizzes.length) {
+          select.innerHTML = `<option value="">No quizzes yet</option>`;
+          document.getElementById('lb-podium').innerHTML = `<div class="md:col-span-3 p-gutter-xl rounded-xl border border-dashed border-light-outline-variant text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No competitions published yet.</div>`;
+          document.getElementById('lb-table-body').innerHTML = `<tr><td colspan="6" class="px-gutter-md py-6 text-center text-light-on-surface-variant">No leaderboard entries yet.</td></tr>`;
+          return;
+        }
+        const prev = select.value || new URLSearchParams(window.location.search).get('quiz') || store.getState().selectedQuizId || quizzes[0].id;
+        select.innerHTML = quizzes.map((q) => `<option value="${ui.escapeHtml(q.id)}">${ui.escapeHtml(q.title)}</option>`).join('');
+        select.value = quizzes.some((q) => q.id === prev) ? prev : quizzes[0].id;
+        await refreshStandings();
+      }
+
+      async function refreshStandings() {
+        const qid = select.value;
+        const res = await api.publicGetLeaderboard(qid);
+        if (res && res.ok && res.quiz) {
+          liveQuiz = res.quiz;
+          liveRows = Array.isArray(res.rows) ? res.rows : [];
+        } else {
+          const st = store.getQuizStats(qid);
+          liveQuiz = st.quiz;
+          liveRows = st.participants;
+        }
+        render();
+      }
 
       function render() {
-        const stats = store.getQuizStats(select.value);
+        if (!liveQuiz) return;
         const query = document.getElementById('lb-search').value.trim().toLowerCase();
-        document.getElementById('lb-subtitle').textContent = `${stats.quiz.title} · Top 10 Standings · PIN: ${stats.quiz.pin}`;
+        document.getElementById('lb-subtitle').textContent = `${liveQuiz.title} · Top 10 Standings · PIN: ${liveQuiz.pin}`;
 
-        // Podium
-        const [first, second, third] = stats.top3;
+        const [first, second, third] = liveRows.slice(0, 3);
         const card = (p, rankLabel, badgeClass, borderClass, icon, orderClass, padClass) => {
           if (!p) return `<article class="p-gutter-lg rounded-xl border border-dashed border-light-outline-variant text-center ${orderClass} text-light-on-surface-variant">No participant yet</article>`;
           return `
@@ -102,7 +126,7 @@
               ${icon ? `<span class="material-symbols-outlined filled text-gold text-headline-lg" aria-hidden="true">${icon}</span>` : ''}
               <span class="px-gutter-md py-gutter-xs rounded-full ${badgeClass} font-label text-label-sm">${rankLabel}</span>
               <h2 class="font-headline ${icon ? 'text-headline-md' : 'text-headline-sm'}">${ui.escapeHtml(p.name)}</h2>
-              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(p.institution)}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(p.institution || '')}</span>
               <span class="font-mono text-mono-lg ${icon ? 'text-gold' : ''} tabular-nums">${p.scorePct}% · ${ui.formatDuration(p.timeSec)}</span>
             </article>
           `;
@@ -112,11 +136,8 @@
           card(first, '1st Position · Gold', 'bg-gold text-light-on-surface', 'bg-gold/15 border-2 border-gold shadow-lg', 'emoji_events', 'order-1 md:order-2', 'p-gutter-xl') +
           card(third, '3rd Position · Bronze', 'bg-bronze text-white', 'bg-bronze/15 border-2 border-bronze', '', 'order-3', 'p-gutter-lg');
 
-        // Table
-        const filtered = stats.participants.filter((p) =>
-          !query ||
-          p.name.toLowerCase().includes(query) ||
-          p.institution.toLowerCase().includes(query)
+        const filtered = liveRows.filter((p) =>
+          !query || (p.name || '').toLowerCase().includes(query) || (p.institution || '').toLowerCase().includes(query)
         ).slice(0, 10);
 
         const body = document.getElementById('lb-table-body');
@@ -124,36 +145,33 @@
           body.innerHTML = `<tr><td colspan="6" class="px-gutter-md py-gutter-lg text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">No participants match your search.</td></tr>`;
           return;
         }
-        body.innerHTML = filtered.map((p, idx) => {
-          const rank = stats.participants.indexOf(p) + 1;
-          const tierColor = p.certTier.includes('Winner') ? 'text-gold' : p.certTier.includes('Excellence') ? 'text-accent' : p.certTier.includes('Merit') ? 'text-success' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        body.innerHTML = filtered.map((p) => {
+          const rank = liveRows.indexOf(p) + 1;
+          const tier = p.certTier || '';
+          const tierColor = tier.includes('Winner') ? 'text-gold' : tier.includes('Excellence') ? 'text-accent' : tier.includes('Merit') ? 'text-success' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
           return `
             <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container-high/50">
               <td class="px-gutter-md py-gutter-sm font-mono text-mono-md font-semibold">#${rank}</td>
               <td class="px-gutter-md py-gutter-sm font-body text-body-md font-medium">${ui.escapeHtml(p.name)}</td>
-              <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(p.institution)}</td>
+              <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(p.institution || '')}</td>
               <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">${p.scorePct}% (${p.correct}/${p.total})</td>
               <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">${ui.formatDuration(p.timeSec)}</td>
-              <td class="px-gutter-md py-gutter-sm font-label text-label-sm ${tierColor}">
-                ${p.certId ? `<a href="./verify.html?id=${encodeURIComponent(p.certId)}" class="hover:underline">${ui.escapeHtml(p.certTier)}</a>` : ui.escapeHtml(p.certTier)}
-              </td>
+              <td class="px-gutter-md py-gutter-sm font-label text-label-sm ${tierColor}">${ui.escapeHtml(tier)}</td>
             </tr>
           `;
         }).join('');
       }
 
-      select.addEventListener('change', render);
+      select.addEventListener('change', refreshStandings);
       document.getElementById('lb-search').addEventListener('input', render);
-
       document.getElementById('lb-export-btn').addEventListener('click', () => {
-        const stats = store.getQuizStats(select.value);
+        if (!liveQuiz) return;
         ui.downloadCsv(
-          `quizarena-leaderboard-${stats.quiz.id}.csv`,
-          ['Rank', 'Name', 'Institution', 'Email', 'Score %', 'Correct', 'Total', 'Time Taken', 'Certificate Tier', 'Certificate ID'],
-          stats.participants.map((p, i) => [i + 1, p.name, p.institution, p.email, p.scorePct, p.correct, p.total, ui.formatDuration(p.timeSec), p.certTier, p.certId || ''])
+          `quizarena-leaderboard-${liveQuiz.id}.csv`,
+          ['Rank', 'Name', 'Institution', 'Score %', 'Correct', 'Total', 'Time Taken', 'Certificate Tier'],
+          liveRows.map((p, i) => [i + 1, p.name, p.institution || '', p.scorePct, p.correct, p.total, ui.formatDuration(p.timeSec), p.certTier || ''])
         );
       });
-
       document.getElementById('lb-fullscreen-btn').addEventListener('click', () => {
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen?.().catch(() => ui.toast('Fullscreen blocked by browser.', 'warning'));
@@ -162,7 +180,8 @@
         }
       });
 
-      render();
+      loadQuizzesAndStandings();
+      api.subscribeCloudUpdates(() => loadQuizzesAndStandings());
     })();
   </script>
 </body>
