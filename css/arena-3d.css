@@ -1,0 +1,627 @@
+/* ============================================================================
+ * QuizArena — Futuristic 3D Esports Arena Design System & Animations
+ * Dark Navy · Electric Blue · Neon Purple · Metallic Gold
+ * Respects prefers-reduced-motion and print stylesheets cleanly.
+ * ============================================================================ */
+
+:root {
+  --qa-navy: #070b18;
+  --qa-navy-2: #0b1021;
+  --qa-blue: #06b6d4;
+  --qa-blue-bright: #38bdf8;
+  --qa-purple: #7c3aed;
+  --qa-purple-bright: #a855f7;
+  --qa-gold: #f59e0b;
+  --qa-gold-bright: #fde047;
+  --qa-gold-deep: #b45309;
+  --qa-glass-bg: rgba(15, 23, 42, 0.58);
+  --qa-glass-border: rgba(148, 163, 184, 0.22);
+  --qa-glow-purple: rgba(124, 58, 237, 0.45);
+  --qa-glow-cyan: rgba(6, 182, 212, 0.45);
+  --qa-glow-gold: rgba(245, 158, 11, 0.45);
+}
+
+/* ---------------- Cinematic Arena Background ---------------- */
+html.dark body {
+  background-color: var(--qa-navy);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 20% 0%, rgba(124, 58, 237, 0.24), transparent 65%),
+    radial-gradient(ellipse 65% 50% at 85% 8%, rgba(6, 182, 212, 0.20), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(245, 158, 11, 0.10), transparent 65%);
+  background-attachment: fixed;
+}
+
+.qa-arena-bg {
+  position: relative;
+  overflow-x: clip;
+}
+.qa-arena-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--qa-arena-img, url('../assets/arena_bg_stage.jpg'));
+  background-size: cover;
+  background-position: center;
+  opacity: 0.26;
+  pointer-events: none;
+}
+html:not(.dark) .qa-arena-bg::before {
+  opacity: 0.06;
+}
+
+/* Ambient sweeping spotlights */
+.qa-arena-beams {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.qa-beam {
+  position: absolute;
+  top: -20%;
+  width: 34vw;
+  height: 120vh;
+  opacity: 0.14;
+  filter: blur(55px);
+  transform-origin: top center;
+}
+.qa-beam-left {
+  left: 6%;
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.8), transparent 70%);
+  animation: qa-beam-sway-a 14s ease-in-out infinite alternate;
+}
+.qa-beam-right {
+  right: 6%;
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.8), transparent 70%);
+  animation: qa-beam-sway-b 16s ease-in-out infinite alternate;
+}
+html:not(.dark) .qa-beam {
+  opacity: 0.05;
+}
+@keyframes qa-beam-sway-a {
+  0% { transform: rotate(-16deg) translateX(-2%); }
+  100% { transform: rotate(8deg) translateX(6%); }
+}
+@keyframes qa-beam-sway-b {
+  0% { transform: rotate(16deg) translateX(2%); }
+  100% { transform: rotate(-10deg) translateX(-6%); }
+}
+
+/* Ambient particle canvas */
+#qa-ambient-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* Keep main shell cleanly above particle canvas */
+body > div,
+body > main,
+body > header {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------------- Glassmorphism Panels ---------------- */
+.qa-glass {
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow:
+    0 12px 36px -12px rgba(2, 6, 23, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html:not(.dark) .qa-glass {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(113, 42, 226, 0.16);
+  box-shadow: 0 12px 32px -14px rgba(52, 0, 117, 0.18);
+}
+
+.qa-glass-neon {
+  background: rgba(11, 16, 33, 0.70);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(139, 92, 246, 0.42);
+  box-shadow:
+    0 0 0 1px rgba(6, 182, 212, 0.16) inset,
+    0 16px 44px -12px rgba(7, 11, 24, 0.85),
+    0 0 28px -8px rgba(124, 58, 237, 0.42);
+}
+html:not(.dark) .qa-glass-neon {
+  background: rgba(255, 255, 255, 0.90);
+  border-color: rgba(113, 42, 226, 0.35);
+}
+
+.qa-glass-gold {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.78));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  box-shadow:
+    0 16px 44px -14px rgba(245, 158, 11, 0.35),
+    0 0 30px -10px rgba(245, 158, 11, 0.4);
+}
+
+/* ---------------- Typography Gradients ---------------- */
+.qa-gradient-text {
+  background: linear-gradient(95deg, #ffffff 0%, #c4b5fd 30%, #38bdf8 62%, #fde047 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: qa-grad-shift 6.5s ease-in-out infinite alternate;
+}
+html:not(.dark) .qa-gradient-text {
+  background: linear-gradient(95deg, #2e1065 0%, #6d28d9 40%, #0284c7 75%, #b45309 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.qa-gold-text {
+  background: linear-gradient(95deg, #fde047 0%, #f59e0b 50%, #fef08a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes qa-grad-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+.qa-glow-title {
+  text-shadow: 0 0 32px rgba(124, 58, 237, 0.35), 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------------- 3D Button Animations & Micro-interactions ---------------- */
+.qa-btn-3d,
+button,
+a[class*="rounded-md"][class*="bg-"] {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.qa-btn-3d:hover,
+button:not(:disabled):hover,
+a[class*="rounded-md"][class*="bg-"]:hover {
+  transform: translateY(-2px);
+}
+.qa-btn-3d:active,
+button:not(:disabled):active,
+a[class*="rounded-md"][class*="bg-"]:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+/* Primary Electric Purple CTA */
+.qa-btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 55%, #06b6d4 125%);
+  color: #ffffff !important;
+  border: 1px solid rgba(196, 181, 253, 0.4);
+  box-shadow:
+    0 8px 24px -6px rgba(124, 58, 237, 0.65),
+    0 0 18px -6px rgba(6, 182, 212, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.qa-btn-primary:hover {
+  box-shadow:
+    0 14px 32px -6px rgba(124, 58, 237, 0.8),
+    0 0 26px -4px rgba(6, 182, 212, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Metallic Gold CTA (Create Competition / Download Certificate) */
+.qa-btn-gold {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 52%, #d97706 100%);
+  color: #1f1300 !important;
+  font-weight: 700;
+  border: 1px solid rgba(254, 240, 138, 0.75);
+  box-shadow:
+    0 10px 26px -6px rgba(245, 158, 11, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.qa-btn-gold:hover {
+  box-shadow:
+    0 14px 34px -6px rgba(245, 158, 11, 0.82),
+    0 0 24px -2px rgba(253, 224, 71, 0.55);
+}
+
+/* Golden Shine Sweep (Download Certificate) */
+.qa-shine-sweep::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 42%;
+  height: 200%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: rotate(22deg);
+  animation: qa-shine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes qa-shine {
+  0%, 55% { left: -65%; }
+  100% { left: 135%; }
+}
+
+/* Glowing Login Border */
+.qa-glow-border {
+  position: relative;
+  border: 1px solid rgba(6, 182, 212, 0.55) !important;
+  box-shadow: 0 0 14px -4px rgba(6, 182, 212, 0.55);
+}
+.qa-glow-border:hover {
+  border-color: rgba(168, 85, 247, 0.85) !important;
+  box-shadow: 0 0 22px -2px rgba(168, 85, 247, 0.7);
+}
+
+/* Rotating 3D Plus Icon (Create Competition) */
+.qa-plus-spin .qa-plus-icon {
+  display: inline-block;
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.qa-plus-spin:hover .qa-plus-icon {
+  transform: rotate(180deg) scale(1.2);
+}
+
+/* Rocket Launch Icon Animation (Join Quiz) */
+.qa-rocket-btn:hover .qa-rocket-icon {
+  animation: qa-rocket-fly 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.qa-rocket-launching .qa-rocket-icon {
+  animation: qa-rocket-takeoff 520ms ease-in forwards;
+}
+@keyframes qa-rocket-fly {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  45% { transform: translate(4px, -4px) rotate(-12deg) scale(1.12); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes qa-rocket-takeoff {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(26px, -28px) scale(1.3); opacity: 0; }
+}
+
+/* Click Ripple */
+.qa-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  transform: scale(0);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(6, 182, 212, 0.25));
+  pointer-events: none;
+  animation: qa-ripple-anim 550ms ease-out forwards;
+}
+@keyframes qa-ripple-anim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Answer feedback animations */
+.qa-ans-correct {
+  animation: qa-correct-pulse 450ms ease-out;
+  border-color: #10b981 !important;
+  box-shadow: 0 0 22px -2px rgba(16, 185, 129, 0.65) !important;
+}
+@keyframes qa-correct-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+
+.qa-ans-wrong {
+  animation: qa-wrong-shake 380ms ease-in-out;
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 18px -2px rgba(239, 68, 68, 0.6) !important;
+}
+@keyframes qa-wrong-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+  88% { transform: translateX(4px); }
+}
+
+/* ---------------- 3D Hero Stage & Floating Elements ---------------- */
+.qa-hero-3d-stage {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+.qa-hero-3d-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.qa-float-slow {
+  animation: qa-float-y 6.2s ease-in-out infinite;
+}
+.qa-float-med {
+  animation: qa-float-y 4.6s ease-in-out infinite;
+  animation-delay: -1.6s;
+}
+.qa-float-alt {
+  animation: qa-float-y 5.4s ease-in-out infinite;
+  animation-delay: -3.1s;
+}
+@keyframes qa-float-y {
+  0%, 100% { transform: translate3d(0, 0px, 24px); }
+  50% { transform: translate3d(0, -10px, 34px); }
+}
+
+/* Rotating neon rings around hero trophy */
+.qa-neon-ring {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 2px solid transparent;
+}
+.qa-ring-cyan {
+  inset: -14px;
+  border-top-color: rgba(6, 182, 212, 0.85);
+  border-right-color: rgba(6, 182, 212, 0.25);
+  animation: qa-spin-slow 12s linear infinite;
+  filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.65));
+}
+.qa-ring-purple {
+  inset: -26px;
+  border-bottom-color: rgba(168, 85, 247, 0.85);
+  border-left-color: rgba(168, 85, 247, 0.25);
+  animation: qa-spin-rev 16s linear infinite;
+  filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.65));
+}
+@keyframes qa-spin-slow { to { transform: rotate(360deg); } }
+@keyframes qa-spin-rev { to { transform: rotate(-360deg); } }
+
+/* Floating crown on leaderboard #1 */
+.qa-crown-float {
+  animation: qa-crown-bob 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.85));
+}
+@keyframes qa-crown-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+
+/* ---------------- 3D Tilt Cards ---------------- */
+.qa-tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+.qa-tilt-card:hover {
+  border-color: rgba(6, 182, 212, 0.65) !important;
+  box-shadow: 0 20px 44px -16px rgba(6, 182, 212, 0.35), 0 0 24px -8px rgba(124, 58, 237, 0.45);
+}
+
+/* ---------------- 3D Question Card Flip ---------------- */
+.qa-flip-stage {
+  perspective: 1100px;
+}
+.qa-card-flip-next {
+  animation: qa-flip-in-next 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.qa-card-flip-prev {
+  animation: qa-flip-in-prev 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes qa-flip-in-next {
+  from { opacity: 0; transform: rotateY(14deg) translateX(26px) scale(0.98); }
+  to { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
+}
+@keyframes qa-flip-in-prev {
+  from { opacity: 0; transform: rotateY(-14deg) translateX(-26px) scale(0.98); }
+  to { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
+}
+
+/* ---------------- Circular Timer Ring ---------------- */
+.qa-timer-ring {
+  width: 56px;
+  height: 56px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.qa-timer-ring svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+.qa-timer-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+/* ---------------- 3D Certificate Flip & Shine ---------------- */
+.qa-cert-3d-wrap {
+  perspective: 1400px;
+}
+.qa-cert-unfold {
+  animation: qa-cert-enter 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms ease;
+}
+.qa-cert-unfold:hover {
+  transform: rotateX(2deg) rotateY(-3deg) scale(1.01);
+  box-shadow: 0 28px 64px -16px rgba(245, 158, 11, 0.45), 0 0 40px -10px rgba(124, 58, 237, 0.35);
+}
+@keyframes qa-cert-enter {
+  0% { opacity: 0; transform: rotateX(-24deg) scale(0.9); }
+  100% { opacity: 1; transform: rotateX(0deg) scale(1); }
+}
+
+/* ---------------- AI Host Speaking Equalizer ---------------- */
+.qa-host-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+}
+.qa-host-eq span {
+  display: block;
+  width: 3px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #38bdf8, #a855f7);
+  animation: qa-eq 1.1s ease-in-out infinite;
+}
+.qa-host-eq span:nth-child(2) { animation-delay: 0.15s; }
+.qa-host-eq span:nth-child(3) { animation-delay: 0.30s; }
+.qa-host-eq span:nth-child(4) { animation-delay: 0.45s; }
+@keyframes qa-eq {
+  0%, 100% { height: 4px; opacity: 0.6; }
+  50% { height: 14px; opacity: 1; }
+}
+
+/* ---------------- Page Enter & Cinematic Countdown ---------------- */
+@keyframes qa-page-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.qa-page-enter {
+  animation: qa-page-enter 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#qa-countdown-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(76, 29, 149, 0.90), rgba(7, 11, 24, 0.96));
+  backdrop-filter: blur(12px);
+}
+.qa-cd-number {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(72px, 16vw, 150px);
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, #fde047, #06b6d4 60%, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 36px rgba(6, 182, 212, 0.75));
+  animation: qa-cd-pop 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes qa-cd-pop {
+  0% { opacity: 0; transform: scale(2.1); }
+  35% { opacity: 1; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ---------------- Premium Loading Splash Screen ---------------- */
+#qa-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(circle at 50% 42%, #1e1047 0%, #070b18 70%);
+  transition: opacity 380ms ease, visibility 380ms ease;
+}
+#qa-loader-overlay.qa-loader-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.qa-loader-bar {
+  width: min(260px, 72vw);
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+.qa-loader-bar > span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #7c3aed, #06b6d4, #fde047);
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.8);
+  animation: qa-load-fill 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes qa-load-fill {
+  0% { width: 12%; }
+  100% { width: 100%; }
+}
+.qa-loader-trophy {
+  animation: qa-trophy-spin 2.2s linear infinite;
+  filter: drop-shadow(0 0 24px rgba(245, 158, 11, 0.85));
+}
+@keyframes qa-trophy-spin {
+  0% { transform: perspective(500px) rotateY(0deg); }
+  100% { transform: perspective(500px) rotateY(360deg); }
+}
+
+/* Confetti canvas */
+#qa-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* Scroll reveal */
+.qa-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.qa-reveal.qa-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Skeleton shimmer */
+.qa-skeleton {
+  background: linear-gradient(90deg, rgba(148,163,184,0.08) 25%, rgba(148,163,184,0.18) 50%, rgba(148,163,184,0.08) 75%);
+  background-size: 200% 100%;
+  animation: qa-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes qa-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  .qa-beam,
+  .qa-float-slow,
+  .qa-float-med,
+  .qa-float-alt,
+  .qa-neon-ring,
+  .qa-crown-float,
+  .qa-shine-sweep::after,
+  .qa-gradient-text,
+  .qa-loader-trophy,
+  .qa-host-eq span {
+    animation: none !important;
+  }
+  .qa-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Print safety — never print arena FX, beams, particles, confetti, or overlays */
+@media print {
+  .qa-arena-bg::before,
+  .qa-arena-beams,
+  #qa-ambient-particles,
+  #qa-confetti-canvas,
+  #qa-loader-overlay,
+  #qa-countdown-overlay {
+    display: none !important;
+  }
+}

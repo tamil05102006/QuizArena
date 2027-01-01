@@ -15,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/arena-3d.css">
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
   <div class="min-h-screen flex flex-col">
@@ -50,7 +51,7 @@
       </section>
 
       <!-- Verified Credential Result -->
-      <section id="verify-valid" hidden class="print-only-cert p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-2 border-success shadow-lg flex flex-col gap-gutter-lg">
+      <section id="verify-valid" hidden class="print-only-cert qa-cert-unfold p-gutter-xl rounded-2xl qa-glass-gold border-2 border-success shadow-2xl flex flex-col gap-gutter-lg">
         <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
           <div class="flex items-center gap-gutter-sm text-success">
             <span class="material-symbols-outlined filled text-headline-md" aria-hidden="true">verified_user</span>
@@ -88,7 +89,7 @@
           </div>
           <div class="no-print flex flex-wrap gap-gutter-sm">
             <button id="copy-link-btn" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Copy Verify Link</button>
-            <button id="print-pdf-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Re-download PDF</button>
+            <button id="print-pdf-btn" type="button" class="qa-btn-3d qa-btn-gold qa-shine-sweep px-gutter-lg py-gutter-sm rounded-md font-label text-label-lg">Re-download PDF</button>
           </div>
         </div>
       </section>
@@ -107,6 +108,7 @@
   <script src="./js/supabase-config.js"></script>
   <script src="./js/store.js"></script>
   <script src="./js/utils.js"></script>
+  <script src="./js/arena-fx.js"></script>
   <script src="./js/supabase-api.js"></script>
   <script>
     (function () {

@@ -18,12 +18,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/arena-3d.css">
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
   <div class="min-h-screen flex flex-col">
 
     <!-- Top Navigation -->
-    <header class="sticky top-0 z-30 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-sm">
+    <header class="sticky top-0 z-30 border-b border-light-outline-variant/60 dark:border-white/10 bg-light-surface/85 dark:bg-[#070b18]/75 backdrop-blur-xl">
       <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-lg">
         <a href="./index.html" class="flex items-center gap-gutter-sm shrink-0">
           <div class="w-9 h-9 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
@@ -44,13 +45,16 @@
         </nav>
 
         <div class="flex items-center gap-gutter-sm shrink-0">
-          <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-9 h-9 md:w-10 md:h-10 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-center justify-center hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <button type="button" data-qa-mute-btn aria-label="Unmute sound effects" class="w-9 h-9 md:w-10 md:h-10 rounded-md qa-glass text-light-on-surface dark:text-dark-on-surface flex items-center justify-center hover:border-accent">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">volume_off</span>
+          </button>
+          <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-9 h-9 md:w-10 md:h-10 rounded-md qa-glass text-light-on-surface dark:text-dark-on-surface flex items-center justify-center hover:border-accent">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
           </button>
-          <a href="./auth.html?mode=login" class="px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg whitespace-nowrap hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+          <a href="./auth.html?mode=login" class="qa-glow-border px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-[#0f172a]/80 text-light-on-surface dark:text-white font-label text-label-lg whitespace-nowrap">
             Login
           </a>
-          <a href="#role-entry" class="hidden sm:inline-flex px-gutter-md md:px-gutter-lg py-gutter-xs md:py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg whitespace-nowrap hover:opacity-90 transition-opacity duration-state-change">
+          <a href="#role-entry" class="hidden sm:inline-flex qa-btn-3d qa-btn-primary px-gutter-md md:px-gutter-lg py-gutter-xs md:py-gutter-sm rounded-md font-label text-label-lg whitespace-nowrap">
             Get Started
           </a>
         </div>
@@ -67,71 +71,138 @@
             <span id="live-banner-text" class="font-label text-label-md tabular-nums">Live Platform · Ready for Competitions</span>
           </div>
 
-          <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+          <h1 class="font-headline text-display-lg-mobile md:text-display-lg qa-gradient-text qa-glow-title text-balance">
             Compete. Score. Get Certified.
           </h1>
 
-          <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-prose">
-            A complete platform to create, manage and participate in online quiz competitions. Host PIN-based live rounds, automate scoring, and issue QR-verifiable certificates in minutes.
+          <p class="font-body text-body-lg text-light-on-surface-variant dark:text-slate-300 text-pretty max-w-prose">
+            A futuristic live quiz arena to create, host, and compete in PIN-protected competitions. Experience cinematic scoring, real-time leaderboards, and QR-verifiable golden certificates.
           </p>
 
           <!-- Quick PIN Join Bar -->
           <form id="hero-pin-form" class="flex flex-col sm:flex-row gap-gutter-sm max-w-lg">
             <div class="relative flex-1">
               <span class="material-symbols-outlined text-accent absolute left-3 top-1/2 -translate-y-1/2 text-title-md" aria-hidden="true">pin</span>
-              <input id="hero-pin-input" type="text" maxlength="12" placeholder="Enter Quiz PIN" aria-label="Quiz PIN" class="w-full pl-10 pr-4 py-3 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-lg tracking-widest text-light-on-surface dark:text-dark-on-surface focus:border-accent focus:ring-1 focus:ring-accent">
+              <input id="hero-pin-input" type="text" maxlength="12" placeholder="Enter Quiz PIN" aria-label="Quiz PIN" class="w-full pl-10 pr-4 py-3 rounded-md qa-glass font-mono text-mono-lg tracking-widest text-light-on-surface dark:text-white focus:border-accent focus:ring-1 focus:ring-accent">
             </div>
-            <button type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg whitespace-nowrap hover:opacity-90 transition-opacity duration-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">rocket_launch</span>
+            <button id="hero-join-btn" type="submit" class="qa-btn-3d qa-btn-primary qa-rocket-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md font-label text-label-lg whitespace-nowrap">
+              <span class="material-symbols-outlined qa-rocket-icon text-title-md" aria-hidden="true">rocket_launch</span>
               <span>Join Quiz</span>
             </button>
           </form>
 
           <div class="flex flex-wrap items-center gap-gutter-md">
-            <a href="./auth.html?mode=register" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
-              <span>Host a Free Competition</span>
+            <a href="./auth.html?mode=register" class="qa-btn-3d qa-btn-gold qa-plus-spin inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md font-label text-label-lg">
+              <span>Create Competition</span>
+              <span class="material-symbols-outlined qa-plus-icon text-title-md" aria-hidden="true">add</span>
             </a>
             <a href="./mobile.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-accent hover:underline">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">install_mobile</span>
-              <span>Try Mobile PWA View</span>
+              <span>Install Mobile Arena</span>
             </a>
           </div>
 
+          <!-- Animated Feature Highlights -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+            <div class="qa-glass rounded-lg px-3 py-2 flex items-center gap-2 text-label-sm font-label">
+              <span class="material-symbols-outlined text-gold text-title-md" aria-hidden="true">bolt</span><span>Live Quizzes</span>
+            </div>
+            <div class="qa-glass rounded-lg px-3 py-2 flex items-center gap-2 text-label-sm font-label">
+              <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">workspace_premium</span><span>QR Certs</span>
+            </div>
+            <div class="qa-glass rounded-lg px-3 py-2 flex items-center gap-2 text-label-sm font-label">
+              <span class="material-symbols-outlined text-purple-400 text-title-md" aria-hidden="true">leaderboard</span><span>3D Rankings</span>
+            </div>
+            <div class="qa-glass rounded-lg px-3 py-2 flex items-center gap-2 text-label-sm font-label">
+              <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">shield</span><span>Realtime Sync</span>
+            </div>
+          </div>
+
           <!-- Statistics Strip -->
-          <div class="grid grid-cols-3 gap-gutter-md pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="grid grid-cols-3 gap-gutter-md pt-gutter-lg border-t border-light-outline-variant/60 dark:border-white/10">
             <div class="flex flex-col">
-              <span id="stat-institutions" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">0</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Active Quizzes</span>
+              <span id="stat-institutions" class="font-headline text-headline-md qa-gold-text tabular-nums">0</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-slate-400">Active Quizzes</span>
             </div>
             <div class="flex flex-col">
-              <span id="stat-participants" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">0</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Participants</span>
+              <span id="stat-participants" class="font-headline text-headline-md text-light-on-surface dark:text-white tabular-nums">0</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-slate-400">Participants</span>
             </div>
             <div class="flex flex-col">
               <span id="stat-certificates" class="font-headline text-headline-md text-accent tabular-nums">0</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Verified Certificates</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-slate-400">Verified Certificates</span>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-6">
-          <div class="rounded-xl overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-lg">
-            <img src="./assets/hero_quiz_illustration.jpg" alt="QuizArena live competition podium, question cards, and digital certificate showcase" class="w-full h-80 md:h-96 object-cover">
-            <div class="p-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-high flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
-              <div class="flex items-center gap-gutter-sm">
-                <span class="material-symbols-outlined text-accent" aria-hidden="true">verified</span>
-                <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">PIN-Protected Live Rounds &amp; QR Verification</span>
+        <!-- Realistic 3D Esports Trophy Stage -->
+        <div class="lg:col-span-6 qa-hero-3d-stage">
+          <div class="qa-hero-3d-inner relative">
+            <div class="qa-neon-ring qa-ring-cyan hidden sm:block"></div>
+            <div class="qa-neon-ring qa-ring-purple hidden sm:block"></div>
+            <div id="hero-3d-canvas" class="relative rounded-2xl overflow-hidden qa-glass-neon shadow-2xl">
+              <img src="./assets/arena_hero_trophy.jpg" alt="Realistic 3D golden trophy on a futuristic glowing QuizArena esports podium" class="w-full h-80 sm:h-96 md:h-[420px] object-cover">
+              <div class="absolute inset-x-0 bottom-0 p-gutter-md bg-gradient-to-t from-[#070b18]/95 via-[#070b18]/60 to-transparent flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-gold" aria-hidden="true">emoji_events</span>
+                  <span class="font-mono text-mono-md text-white">Live 3D Arena · PIN &amp; QR Verification</span>
+                </div>
+                <a href="./participant.html" class="font-label text-label-md text-accent hover:underline whitespace-nowrap">Enter Arena →</a>
               </div>
-              <a href="./participant.html" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline whitespace-nowrap">Join with PIN →</a>
+            </div>
+
+            <!-- Floating 3D Quiz Card (top-left) -->
+            <div class="hidden sm:flex qa-float-slow absolute -top-5 -left-4 z-10 qa-glass-neon rounded-xl px-4 py-3 items-center gap-3 max-w-[200px]">
+              <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-white text-title-md" aria-hidden="true">quiz</span>
+              </div>
+              <div class="flex flex-col leading-tight">
+                <span class="font-label text-label-sm text-white">Live Quiz PIN</span>
+                <span class="font-mono text-[11px] text-accent">Instant Join</span>
+              </div>
+            </div>
+
+            <!-- Floating 3D Certificate Badge (bottom-right) -->
+            <div class="hidden sm:flex qa-float-alt absolute -bottom-5 -right-3 z-10 qa-glass-gold rounded-xl px-4 py-3 items-center gap-3 max-w-[220px]">
+              <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined filled text-[#1F1300] text-title-md" aria-hidden="true">verified</span>
+              </div>
+              <div class="flex flex-col leading-tight">
+                <span class="font-label text-label-sm text-amber-200">QR Certified</span>
+                <span class="font-body text-[11px] text-slate-300">Gold Achievement</span>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Futuristic AI Quiz Host Welcome Strip (Text-based animated host — no fake voice claims) -->
+      <section class="max-w-7xl mx-auto px-gutter-lg py-gutter-md qa-reveal">
+        <div class="qa-glass-neon rounded-2xl p-gutter-md sm:p-gutter-lg flex flex-col sm:flex-row items-center gap-gutter-lg">
+          <div class="relative shrink-0 qa-float-med">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-accent/70 shadow-lg shadow-cyan-500/20">
+              <img src="./assets/ai_quiz_host.jpg" alt="QuizArena futuristic 3D AI Quiz Host" class="w-full h-full object-cover">
+            </div>
+            <span class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-600 to-cyan-500 text-white font-label text-[10px] tracking-wider uppercase">AI Host</span>
+          </div>
+          <div class="flex-1 text-center sm:text-left flex flex-col gap-1.5">
+            <div class="inline-flex items-center justify-center sm:justify-start gap-2">
+              <span class="qa-host-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+              <span class="font-label text-label-sm text-accent uppercase tracking-wider">Arena Guide · Text Host</span>
+            </div>
+            <h2 id="ai-host-msg" class="font-headline text-headline-sm text-white">Welcome to QuizArena! Ready to test your knowledge and claim a golden certificate?</h2>
+            <p class="font-body text-body-sm text-slate-300">Enter a 6-digit Quiz PIN above to step onto the live stage, or launch your own competition in seconds.</p>
+          </div>
+          <a href="./leaderboard.html" class="shrink-0 qa-btn-3d qa-glow-border px-gutter-md py-gutter-sm rounded-md bg-[#0f172a]/80 text-white font-label text-label-md whitespace-nowrap">
+            3D Leaderboard →
+          </a>
         </div>
       </section>
 
       <!-- Two Main Entry Cards -->
       <section id="role-entry" class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
-          <a href="./admin.html" class="group h-full p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change flex flex-col justify-between gap-gutter-lg">
+          <a href="./admin.html" class="group h-full p-gutter-xl rounded-2xl qa-glass qa-tilt-card flex flex-col justify-between gap-gutter-lg">
             <div class="flex flex-col gap-gutter-md">
               <div class="flex items-center justify-between">
                 <div class="w-12 h-12 rounded-lg bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
@@ -150,7 +221,7 @@
             </div>
           </a>
 
-          <a href="./participant.html" class="group h-full p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-accent transition-colors duration-state-change flex flex-col justify-between gap-gutter-lg">
+          <a href="./participant.html" class="group h-full p-gutter-xl rounded-2xl qa-glass qa-tilt-card flex flex-col justify-between gap-gutter-lg">
             <div class="flex flex-col gap-gutter-md">
               <div class="flex items-center justify-between">
                 <div class="w-12 h-12 rounded-lg bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container flex items-center justify-center">
@@ -304,10 +375,12 @@
     </footer>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js"></script>
   <script src="./js/store.js"></script>
   <script src="./js/utils.js"></script>
+  <script src="./js/arena-fx.js"></script>
   <script src="./js/supabase-api.js"></script>
   <script>
     (function () {
@@ -378,7 +451,10 @@
         }
         const live = await api.validateQuizPin(pin);
         if (live && live.ok) {
-          window.location.href = `./participant.html?pin=${encodeURIComponent(pin)}`;
+          const jbtn = document.getElementById('hero-join-btn');
+          if (jbtn) jbtn.classList.add('qa-rocket-launching');
+          if (window.QuizArenaFX) window.QuizArenaFX.playSound('launch');
+          setTimeout(() => { window.location.href = `./participant.html?pin=${encodeURIComponent(pin)}`; }, 260);
           return;
         }
         const quiz = store.findQuizByPin(pin);
@@ -386,8 +462,32 @@
           ui.toast(`No active quiz found for PIN "${pin}".`, 'warning');
           return;
         }
-        window.location.href = `./participant.html?pin=${encodeURIComponent(quiz.pin)}`;
+        const jbtn = document.getElementById('hero-join-btn');
+        if (jbtn) jbtn.classList.add('qa-rocket-launching');
+        if (window.QuizArenaFX) window.QuizArenaFX.playSound('launch');
+        setTimeout(() => { window.location.href = `./participant.html?pin=${encodeURIComponent(quiz.pin)}`; }, 260);
       });
+
+      // Initialize Three.js neon rings & orbiting metallic gold coins over hero trophy
+      window.addEventListener('load', () => {
+        if (window.QuizArenaFX) window.QuizArenaFX.initHero3D('hero-3d-canvas');
+      });
+
+      // Rotating AI Quiz Host welcome messages (text-based)
+      const hostMsgs = [
+        'Welcome to QuizArena! Ready to test your knowledge and claim a golden certificate?',
+        'Enter your 6-digit Quiz PIN above to jump straight onto the live stage!',
+        'Host a live competition with Smart Bulk Paste and automatic QR verification.',
+        'Climb the 3D Winners Podium and unlock your achievement badges today!',
+      ];
+      let hmIdx = 0;
+      const hmEl = document.getElementById('ai-host-msg');
+      if (hmEl) {
+        setInterval(() => {
+          hmIdx = (hmIdx + 1) % hostMsgs.length;
+          hmEl.textContent = hostMsgs[hmIdx];
+        }, 5500);
+      }
     })();
   </script>
 </body>

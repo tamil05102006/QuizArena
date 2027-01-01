@@ -15,12 +15,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/arena-3d.css">
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
   <div class="min-h-screen flex flex-col qa-hero-glow">
 
     <!-- Header with Stage Switcher -->
-    <header class="no-print border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface/95 dark:bg-dark-surface/95 px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+    <header class="no-print border-b border-light-outline-variant/60 dark:border-white/10 bg-light-surface/85 dark:bg-[#070b18]/75 backdrop-blur-xl px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
       <a href="./index.html" class="flex items-center gap-gutter-sm">
         <div class="w-9 h-9 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
           <span class="material-symbols-outlined filled text-title-lg" aria-hidden="true">bolt</span>
@@ -36,16 +37,31 @@
         <button type="button" data-stage="certificate" class="stage-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">5. Certificate</button>
       </nav>
 
-      <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-9 h-9 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
-        <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" data-qa-mute-btn aria-label="Unmute sound effects" class="w-9 h-9 rounded-md qa-glass flex items-center justify-center hover:border-accent">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">volume_off</span>
+        </button>
+        <button id="theme-toggle" type="button" aria-label="Toggle color mode" class="w-9 h-9 rounded-md qa-glass flex items-center justify-center hover:border-accent">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+        </button>
+      </div>
     </header>
 
     <main class="flex-1 max-w-5xl w-full mx-auto p-gutter-lg flex flex-col gap-gutter-lg">
 
       <!-- STAGE 1: PIN ENTRY & REGISTRATION -->
       <section id="stage-pin" class="participant-stage grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-        <div class="lg:col-span-5 p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="lg:col-span-5 p-gutter-xl rounded-2xl qa-glass-neon flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-3 pb-2 border-b border-white/10">
+            <img src="./assets/ai_quiz_host.jpg" alt="QuizArena AI Host" class="w-12 h-12 rounded-xl object-cover border border-accent/60 shrink-0">
+            <div class="flex flex-col leading-tight">
+              <div class="flex items-center gap-1.5">
+                <span class="qa-host-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                <span class="font-label text-[11px] text-accent uppercase tracking-wider">AI Text Host</span>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-slate-300">Enter your PIN to enter the live stage!</span>
+            </div>
+          </div>
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-accent qa-live-dot"></span>
             <span class="font-label text-label-md text-accent">Live Competition</span>
@@ -56,7 +72,7 @@
           <div id="pin-chips" class="flex flex-wrap gap-1.5 items-center text-body-sm"></div>
         </div>
 
-        <form id="registration-form" class="lg:col-span-7 p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+        <form id="registration-form" class="lg:col-span-7 p-gutter-xl rounded-2xl qa-glass flex flex-col gap-gutter-md">
           <h2 class="font-title text-title-lg">Participant Registration</h2>
           <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No account required. Enter your details as they should appear on your QR-verified certificate.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
@@ -77,7 +93,10 @@
               <input id="part-inst" type="text" required placeholder="College / Organization" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
             </label>
           </div>
-          <button type="submit" class="self-end px-gutter-xl py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Start Quiz →</button>
+          <button type="submit" class="self-end qa-btn-3d qa-btn-primary qa-rocket-btn inline-flex items-center gap-2 px-gutter-xl py-gutter-sm rounded-md font-label text-label-lg">
+            <span class="material-symbols-outlined qa-rocket-icon text-title-md" aria-hidden="true">rocket_launch</span>
+            <span>Start Quiz →</span>
+          </button>
         </form>
       </section>
 
@@ -88,11 +107,19 @@
             <span class="material-symbols-outlined text-warning text-title-md" aria-hidden="true">security</span>
             <span id="anti-cheat-banner" class="font-label text-label-md text-light-on-surface dark:text-warning">Tab-switch protection active (Warnings: 0 / 2)</span>
           </div>
-          <span id="quiz-timer" class="font-mono text-mono-lg text-accent tabular-nums">45:00</span>
+          <div class="flex items-center gap-3">
+            <div class="qa-timer-ring">
+              <svg viewBox="0 0 44 44" aria-hidden="true">
+                <circle cx="22" cy="22" r="19" stroke="rgba(148,163,184,0.22)"></circle>
+                <circle id="quiz-timer-arc" cx="22" cy="22" r="19" stroke="#06B6D4" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="0"></circle>
+              </svg>
+              <span id="quiz-timer" class="absolute font-mono text-[12px] font-semibold text-accent tabular-nums">45:00</span>
+            </div>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-          <div class="lg:col-span-8 p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start qa-flip-stage">
+          <div id="quiz-question-card" class="lg:col-span-8 p-gutter-xl rounded-2xl qa-glass-neon flex flex-col gap-gutter-lg">
             <div class="flex items-center justify-between gap-2">
               <span id="q-progress" class="font-label text-label-md text-accent tabular-nums">Question 0 of 0</span>
               <div class="flex items-center gap-2">
@@ -140,7 +167,17 @@
             <button type="button" onclick="goStage('feedback')" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Continue to Certificate →</button>
           </div>
         </div>
-        <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <div id="xp-unlock-card" hidden class="p-gutter-md rounded-xl qa-glass-gold flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined filled text-gold text-headline-md" aria-hidden="true">military_tech</span>
+            <div class="flex flex-col">
+              <span id="xp-unlock-title" class="font-label text-label-lg text-amber-200">+0 XP Earned!</span>
+              <span id="xp-unlock-meta" class="font-body text-body-sm text-slate-300">Level 1 · 1-Day Streak</span>
+            </div>
+          </div>
+          <div id="xp-badges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="p-gutter-lg rounded-2xl qa-glass flex flex-col gap-gutter-sm">
           <h3 class="font-title text-title-lg">Answer Review</h3>
           <div id="res-review-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></div>
         </div>
@@ -157,7 +194,8 @@
 
       <!-- STAGE 5: VERIFIED CERTIFICATE DOWNLOAD -->
       <section id="stage-certificate" class="participant-stage flex flex-col items-center gap-gutter-lg" hidden>
-        <div id="cert-card" class="print-only-cert w-full max-w-2xl p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-4 border-gold shadow-xl text-center flex flex-col items-center gap-gutter-md">
+        <div class="qa-cert-3d-wrap w-full max-w-2xl">
+          <div id="cert-card" class="print-only-cert qa-cert-unfold w-full p-gutter-xl rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-4 border-gold shadow-2xl text-center flex flex-col items-center gap-gutter-md">
           <div class="w-full flex items-center justify-between">
             <span id="cert-org" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">OFFICIAL CREDENTIAL</span>
             <span class="material-symbols-outlined filled text-gold text-headline-md" aria-hidden="true">workspace_premium</span>
@@ -180,9 +218,13 @@
             </div>
           </div>
         </div>
+        </div>
         <div class="no-print flex flex-wrap gap-gutter-md">
-          <button id="download-pdf-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Download PDF</button>
-          <a id="verify-cert-link" href="./verify.html" class="px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg hover:border-accent">Verify Credential</a>
+          <button id="download-pdf-btn" type="button" class="qa-btn-3d qa-btn-gold qa-shine-sweep px-gutter-lg py-gutter-sm rounded-md font-label text-label-lg inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+            <span>Download Golden PDF</span>
+          </button>
+          <a id="verify-cert-link" href="./verify.html" class="qa-btn-3d qa-glow-border px-gutter-lg py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-[#0f172a]/80 font-label text-label-lg">Verify Credential</a>
         </div>
       </section>
 
@@ -193,6 +235,7 @@
   <script src="./js/supabase-config.js"></script>
   <script src="./js/store.js"></script>
   <script src="./js/utils.js"></script>
+  <script src="./js/arena-fx.js"></script>
   <script src="./js/supabase-api.js"></script>
   <script>
     (function () {
@@ -315,18 +358,35 @@
 
       function startTimer() {
         clearInterval(timerHandle);
-        remainingSec = (activeQuiz.durationMinutes || 30) * 60;
+        const totalSec = Math.max(60, (activeQuiz.durationMinutes || 30) * 60);
+        remainingSec = totalSec;
         startedAt = Date.now();
         document.getElementById('quiz-timer').textContent = ui.formatTimer(remainingSec);
+        const arc = document.getElementById('quiz-timer-arc');
+        const circ = 119.38;
+        if (arc) { arc.style.strokeDashoffset = '0'; arc.style.stroke = '#06B6D4'; }
         timerHandle = setInterval(() => {
           if (document.getElementById('stage-quiz').hasAttribute('hidden')) return;
           remainingSec = Math.max(0, remainingSec - 1);
           document.getElementById('quiz-timer').textContent = ui.formatTimer(remainingSec);
+          if (arc) {
+            const ratio = remainingSec / totalSec;
+            arc.style.strokeDashoffset = String(circ * (1 - ratio));
+            arc.style.stroke = ratio < 0.2 ? '#EF4444' : ratio < 0.45 ? '#F59E0B' : '#06B6D4';
+          }
           if (remainingSec === 0) {
             ui.toast('Time is up! Submitting your quiz.', 'warning');
             submitQuiz();
           }
         }, 1000);
+      }
+
+      function animateQuestionCard(dir) {
+        const card = document.getElementById('quiz-question-card');
+        if (!card) return;
+        card.classList.remove('qa-card-flip-next', 'qa-card-flip-prev');
+        void card.offsetWidth;
+        card.classList.add(dir === 'prev' ? 'qa-card-flip-prev' : 'qa-card-flip-next');
       }
 
       function renderQuestion() {
@@ -365,6 +425,7 @@
         document.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             answers[q.id] = Number(btn.getAttribute('data-opt'));
+            if (window.QuizArenaFX) window.QuizArenaFX.playSound('click');
             renderQuestion();
           });
         });
@@ -406,10 +467,14 @@
         flagged = new Set();
         tabWarnings = 0;
         document.getElementById('anti-cheat-banner').textContent = 'Tab-switch protection active (Warnings: 0 / 2)';
-        renderQuestion();
-        goStage('quiz');
-        startTimer();
-        ui.toast(`Started "${activeQuiz.title}" — good luck, ${participant.name}!`, 'info');
+        const launchQuiz = () => {
+          renderQuestion();
+          goStage('quiz');
+          startTimer();
+          ui.toast(`Started "${activeQuiz.title}" — good luck, ${participant.name}!`, 'info');
+        };
+        if (window.QuizArenaFX) window.QuizArenaFX.runCountdown(launchQuiz);
+        else launchQuiz();
       });
 
       document.getElementById('clear-ans-btn').addEventListener('click', () => {
@@ -429,10 +494,10 @@
       });
 
       document.getElementById('prev-q-btn').addEventListener('click', () => {
-        if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+        if (currentIndex > 0) { currentIndex--; renderQuestion(); animateQuestionCard('prev'); }
       });
       document.getElementById('next-q-btn').addEventListener('click', () => {
-        if (currentIndex < activeQuiz.questions.length - 1) { currentIndex++; renderQuestion(); }
+        if (currentIndex < activeQuiz.questions.length - 1) { currentIndex++; renderQuestion(); animateQuestionCard('next'); }
       });
 
       function submitQuiz() {
@@ -529,6 +594,19 @@
 
         renderCertificatePreview(lastResult);
         goStage('results');
+        if (window.QuizArenaFX) {
+          window.QuizArenaFX.launchConfetti(passed ? 3000 : 1800);
+          const xp = window.QuizArenaFX.awardQuizXP(scorePct, passed);
+          const xpCard = document.getElementById('xp-unlock-card');
+          if (xpCard) {
+            xpCard.hidden = false;
+            document.getElementById('xp-unlock-title').textContent = `+${xp.gained} XP Earned! (Total: ${xp.xp} XP)`;
+            document.getElementById('xp-unlock-meta').textContent = `Level ${xp.level} · ${xp.streak}-Day Streak · ${xp.completed} Quizzes Completed`;
+            document.getElementById('xp-badges').innerHTML = (xp.badges || []).map((b) =>
+              `<span class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 font-label text-label-sm">${ui.escapeHtml(b.replace('_', ' '))}</span>`
+            ).join('');
+          }
+        }
         ui.toast(`Quiz submitted! Your score: ${scorePct}%`, 'success');
       }
 

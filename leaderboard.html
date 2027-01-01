@@ -15,11 +15,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/arena-3d.css">
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
   <div class="min-h-screen flex flex-col qa-hero-glow">
 
-    <header class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface/95 dark:bg-dark-surface/95 px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+    <header class="border-b border-light-outline-variant/60 dark:border-white/10 bg-light-surface/85 dark:bg-[#070b18]/75 backdrop-blur-xl px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-md">
         <a href="./admin.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
@@ -34,7 +35,8 @@
       <div class="flex flex-wrap items-center gap-gutter-sm">
         <select id="lb-quiz-select" aria-label="Select quiz" class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md"></select>
         <input id="lb-search" type="search" placeholder="Search participant..." class="px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-md">
-        <button id="lb-export-btn" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">Export Excel</button>
+        <button id="lb-celebrate-btn" type="button" class="qa-btn-3d qa-btn-gold px-gutter-md py-gutter-xs rounded-md font-label text-label-sm">Celebrate</button>
+        <button id="lb-export-btn" type="button" class="qa-btn-3d qa-btn-primary px-gutter-md py-gutter-xs rounded-md font-label text-label-md">Export Excel</button>
         <button id="lb-fullscreen-btn" type="button" aria-label="Toggle TV fullscreen" title="Toggle TV Fullscreen" class="w-9 h-9 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
         </button>
@@ -46,11 +48,22 @@
 
     <main class="flex-1 max-w-6xl w-full mx-auto p-gutter-lg flex flex-col gap-gutter-xl">
 
-      <!-- Top 3 Podium -->
-      <section id="lb-podium" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-end"></section>
+      <!-- Top 3 Cinematic 3D Winners Stage (Real live Supabase participant data only) -->
+      <section class="relative rounded-2xl overflow-hidden qa-glass-neon p-gutter-lg sm:p-gutter-xl">
+        <img src="./assets/leaderboard_podium_bg.jpg" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-45">
+        <div class="relative z-10 flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40">
+              <span class="material-symbols-outlined filled text-gold text-title-md qa-crown-float" aria-hidden="true">emoji_events</span>
+              <span class="font-label text-label-sm text-amber-200 uppercase tracking-wider">Winners Podium</span>
+            </div>
+          </div>
+          <div id="lb-podium" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-end"></div>
+        </div>
+      </section>
 
       <!-- Top 10 Standings Table -->
-      <section class="overflow-x-auto rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-sm">
+      <section class="overflow-x-auto rounded-2xl qa-glass shadow-xl">
         <table class="w-full text-left border-collapse">
           <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-high border-b border-light-outline-variant dark:border-dark-outline-variant">
             <tr>
@@ -72,6 +85,7 @@
   <script src="./js/supabase-config.js"></script>
   <script src="./js/store.js"></script>
   <script src="./js/utils.js"></script>
+  <script src="./js/arena-fx.js"></script>
   <script src="./js/supabase-api.js"></script>
   <script>
     (function () {
@@ -123,7 +137,7 @@
           if (!p) return `<article class="p-gutter-lg rounded-xl border border-dashed border-light-outline-variant text-center ${orderClass} text-light-on-surface-variant">No participant yet</article>`;
           return `
             <article class="${padClass} rounded-xl ${borderClass} text-center flex flex-col items-center gap-gutter-xs ${orderClass}">
-              ${icon ? `<span class="material-symbols-outlined filled text-gold text-headline-lg" aria-hidden="true">${icon}</span>` : ''}
+              ${icon ? `<span class="material-symbols-outlined filled text-gold text-headline-lg qa-crown-float" aria-hidden="true">${icon}</span>` : ''}
               <span class="px-gutter-md py-gutter-xs rounded-full ${badgeClass} font-label text-label-sm">${rankLabel}</span>
               <h2 class="font-headline ${icon ? 'text-headline-md' : 'text-headline-sm'}">${ui.escapeHtml(p.name)}</h2>
               <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${ui.escapeHtml(p.institution || '')}</span>
@@ -178,6 +192,10 @@
         } else {
           document.exitFullscreen?.();
         }
+      });
+
+      document.getElementById('lb-celebrate-btn').addEventListener('click', () => {
+        if (window.QuizArenaFX) window.QuizArenaFX.launchConfetti(3200);
       });
 
       loadQuizzesAndStandings();
